@@ -1,0 +1,221 @@
+[
+ {
+  "id": "q011",
+  "db_id": "concert_singer",
+  "question": "What are the names, countries, and ages for every singer in descending order of age?",
+  "policy": "direct",
+  "unanswerable": false,
+  "complexity": "easy",
+  "linked_tables": [
+   "singer",
+   "singer_in_concert",
+   "concert"
+  ],
+  "link_scores": {
+   "singer": 6.448,
+   "singer_in_concert": 1.109,
+   "concert": 0.357
+  },
+  "schema_chars": 1158,
+  "started_utc": "2026-12-26T15:17:13+00:00",
+  "llm": [
+   {
+    "stage": "sql",
+    "prompt_tokens": 658,
+    "completion_tokens": 793,
+    "latency_ms": 46389.8,
+    "cached": true,
+    "done_reason": "stop",
+    "reasoning_chars": 3459,
+    "model": "qwen3:4b"
+   }
+  ],
+  "attempts": [
+   {
+    "step": 0,
+    "sql": "SELECT Name, Country, Age FROM singer ORDER BY Age DESC",
+    "ok": true,
+    "error": null,
+    "rows": 6,
+    "truncated": false,
+    "exec_ms": 0.19
+   }
+  ],
+  "answer": "sql",
+  "final_sql": "SELECT Name, Country, Age FROM singer ORDER BY Age DESC",
+  "exec_ok": true,
+  "row_count": 6,
+  "prompt_chars": 2256,
+  "llm_ms_total": 46389.8,
+  "row_count_truncated": false,
+  "columns": [
+   "Name",
+   "Country",
+   "Age"
+  ],
+  "rows_preview": [
+   [
+    "Joe Sharp",
+    "Netherlands",
+    52
+   ],
+   [
+    "John Nizinik",
+    "France",
+    43
+   ],
+   [
+    "Rose White",
+    "France",
+    41
+   ]
+  ],
+  "finished_utc": "2026-12-26T15:17:13+00:00"
+ },
+ {
+  "id": "u001",
+  "db_id": "battle_death",
+  "question": "What was the average wind speed on the day of each battle?",
+  "policy": "direct",
+  "unanswerable": true,
+  "complexity": "unanswerable",
+  "linked_tables": [
+   "battle",
+   "ship",
+   "death"
+  ],
+  "link_scores": {
+   "battle": 3.478,
+   "ship": 0.435,
+   "death": 0.174
+  },
+  "schema_chars": 1643,
+  "started_utc": "2026-12-26T15:17:13+00:00",
+  "llm": [
+   {
+    "stage": "sql",
+    "prompt_tokens": 844,
+    "completion_tokens": 480,
+    "latency_ms": 27450.7,
+    "cached": true,
+    "done_reason": "stop",
+    "reasoning_chars": 2087,
+    "model": "qwen3:4b"
+   }
+  ],
+  "attempts": [],
+  "answer": "cannot_answer",
+  "final_sql": null,
+  "exec_ok": null,
+  "row_count": null,
+  "prompt_chars": 2715,
+  "llm_ms_total": 27450.7,
+  "finished_utc": "2026-12-26T15:17:13+00:00"
+ },
+ {
+  "id": "q011",
+  "db_id": "concert_singer",
+  "question": "What are the names, countries, and ages for every singer in descending order of age?",
+  "policy": "plan",
+  "unanswerable": false,
+  "complexity": "easy",
+  "linked_tables": [
+   "singer",
+   "singer_in_concert",
+   "concert"
+  ],
+  "link_scores": {
+   "singer": 6.448,
+   "singer_in_concert": 1.109,
+   "concert": 0.357
+  },
+  "schema_chars": 1158,
+  "started_utc": "2026-12-26T15:17:13+00:00",
+  "llm": [
+   {
+    "stage": "plan",
+    "prompt_tokens": 731,
+    "completion_tokens": 905,
+    "latency_ms": 49409.6,
+    "cached": true,
+    "done_reason": "stop",
+    "reasoning_chars": 3474,
+    "model": "qwen3:4b"
+   },
+   {
+    "stage": "sql",
+    "prompt_tokens": 723,
+    "completion_tokens": 703,
+    "latency_ms": 35907.9,
+    "cached": false,
+    "done_reason": "stop",
+    "reasoning_chars": 3078,
+    "model": "qwen3:4b"
+   }
+  ],
+  "attempts": [
+   {
+    "step": 0,
+    "sql": "SELECT singer.Name, singer.Country, singer.Age\nFROM singer\nORDER BY singer.Age DESC",
+    "ok": true,
+    "error": null,
+    "rows": 6,
+    "truncated": false,
+    "exec_ms": 1.38
+   }
+  ],
+  "answer": "sql",
+  "final_sql": "SELECT singer.Name, singer.Country, singer.Age\nFROM singer\nORDER BY singer.Age DESC",
+  "exec_ok": true,
+  "row_count": 6,
+  "llm_ms_total": 85317.5,
+  "plan": {
+   "answerable": true,
+   "tables": [
+    "singer"
+   ],
+   "columns": [
+    "singer.Name",
+    "singer.Country",
+    "singer.Age"
+   ],
+   "joins": [],
+   "filters": [],
+   "group_by": [],
+   "aggregations": [],
+   "order_by": [
+    {
+     "column": "singer.Age",
+     "direction": "DESC"
+    }
+   ],
+   "limit": null
+  },
+  "plan_raw": "{\n  \"answerable\": true,\n  \"tables\": [\"singer\"],\n  \"columns\": [\"singer.Name\", \"singer.Country\", \"singer.Age\"],\n  \"joins\": [],\n  \"filters\": [],\n  \"group_by\": [],\n  \"aggregations\": [],\n  \"order_by\": [\n    {\n      \"column\": \"singer.Age\",\n      \"direction\": \"DESC\"\n    }\n  ],\n  \"limit\": null\n}",
+  "prompt_chars": 2476,
+  "row_count_truncated": false,
+  "columns": [
+   "Name",
+   "Country",
+   "Age"
+  ],
+  "rows_preview": [
+   [
+    "Joe Sharp",
+    "Netherlands",
+    52
+   ],
+   [
+    "John Nizinik",
+    "France",
+    43
+   ],
+   [
+    "Rose White",
+    "France",
+    41
+   ]
+  ],
+  "finished_utc": "2026-12-26T15:17:49+00:00"
+ }
+]
