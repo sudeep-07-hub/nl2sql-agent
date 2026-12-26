@@ -197,7 +197,13 @@ class Evaluator:
             "plan_unparseable": "plan_unparseable",
             "error": "error",
         }.get(ans, ans or "error")
-        out["causes"] = self._causes(trace, item, trace.get("final_sql") or "")
+        # No SQL to compare: the only cause we can read off the trace is whether
+        # the gold table was even linked (partial SQL causes would be noise).
+        cat = self.catalog(item["db_id"])
+        known = {t["name"].lower(): t["name"] for t in cat["tables"]}
+        gold_tables = extract_tables(item["gold_sql"], known)
+        if gold_tables - set(trace.get("linked_tables") or []):
+            out["causes"] = ["schema_link_miss"]
         return out
 
     # ------------------------------------------------------------------

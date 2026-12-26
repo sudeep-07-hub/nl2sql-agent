@@ -1,10 +1,9 @@
 {
- "summary": {
+ "strict": {
   "policy": "direct",
   "n_items_expected": 115,
-  "n_missing": 92,
+  "n_missing": 91,
   "missing_ids": [
-   "q024",
    "q025",
    "q026",
    "q027",
@@ -98,21 +97,21 @@
    "u015"
   ],
   "answerable": {
-   "n": 23,
+   "n": 24,
    "correct": 10,
-   "ex": 0.4348
+   "ex": 0.4167
   },
   "unanswerable": {
    "n": 0,
    "refused_correct": 0,
    "refusal_rate": 0.0
   },
-  "overall": 0.4348,
+  "overall": 0.4167,
   "by_complexity": {
    "easy": {
-    "n": 9,
+    "n": 10,
     "correct": 4,
-    "acc": 0.4444
+    "acc": 0.4
    },
    "medium": {
     "n": 9,
@@ -126,32 +125,30 @@
    }
   },
   "answerable_labels": {
-   "no_sql": 11,
+   "no_sql": 12,
    "correct": 10,
    "wrong_result": 2
   },
   "unanswerable_labels": {},
-  "failure_causes": {
-   "join_error": 6,
-   "value_link_miss": 5,
-   "aggregation_error": 4
-  },
+  "failure_causes": {},
   "answer_types": {
    "sql": 12,
-   "no_sql": 11
+   "no_sql": 12
   },
   "repairs": {
    "items_with_repair": 0,
    "repaired_to_success": 0
   },
   "latency": {
-   "wall_s_mean": 59.5739,
-   "llm_ms_mean": 61586.3609,
-   "llm_calls_total": 23,
-   "completion_tokens_total": 27111,
+   "wall_s_mean": 60.475,
+   "llm_ms_mean": 62403.7333,
+   "llm_calls_total": 24,
+   "completion_tokens_total": 28647,
    "cached_calls": 1
   }
  },
+ "with_retry": null,
+ "retry_n": 0,
  "judged": [
   {
    "id": "q001",
@@ -187,10 +184,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "value_link_miss",
-    "join_error"
-   ]
+   "causes": []
   },
   {
    "id": "q004",
@@ -240,11 +234,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "value_link_miss",
-    "join_error",
-    "aggregation_error"
-   ]
+   "causes": []
   },
   {
    "id": "q009",
@@ -254,9 +244,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "value_link_miss"
-   ]
+   "causes": []
   },
   {
    "id": "q010",
@@ -266,10 +254,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "value_link_miss",
-    "join_error"
-   ]
+   "causes": []
   },
   {
    "id": "q011",
@@ -299,10 +284,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "value_link_miss",
-    "join_error"
-   ]
+   "causes": []
   },
   {
    "id": "q014",
@@ -322,10 +304,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "join_error",
-    "aggregation_error"
-   ]
+   "causes": []
   },
   {
    "id": "q016",
@@ -355,10 +334,7 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "join_error",
-    "aggregation_error"
-   ]
+   "causes": []
   },
   {
    "id": "q019",
@@ -408,9 +384,17 @@
    "answer": "no_sql",
    "correct": false,
    "label": "no_sql",
-   "causes": [
-    "aggregation_error"
-   ]
+   "causes": []
+  },
+  {
+   "id": "q024",
+   "db_id": "cre_Doc_Template_Mgt",
+   "complexity": "easy",
+   "unanswerable": false,
+   "answer": "no_sql",
+   "correct": false,
+   "label": "no_sql",
+   "causes": []
   }
  ]
 }
