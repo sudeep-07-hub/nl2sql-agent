@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from nl2sql.agent import Agent  # noqa: E402
 from nl2sql.config import RESULTS_DIR  # noqa: E402
 from nl2sql.evaldata import load_eval_set  # noqa: E402
+from nl2sql.llm import OllamaClient  # noqa: E402
 
 
 def main() -> None:
@@ -30,9 +31,24 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=3)
     ap.add_argument("--max-repairs", type=int, default=2)
     ap.add_argument("--skip-unanswerable", action="store_true")
+    ap.add_argument("--num-predict", type=int, default=None,
+                    help="override reasoning+SQL token budget (default: config 1536)")
+    ap.add_argument("--select-no-sql-from", default=None,
+                    help="JSONL of base traces; run only ids whose answer is 'no_sql'")
     args = ap.parse_args()
 
     items = load_eval_set()["items"]
+    if args.select_no_sql_from:
+        base = {}
+        for line in Path(args.select_no_sql_from).read_text().splitlines():
+            if line.strip():
+                try:
+                    t = json.loads(line)
+                    base[t["id"]] = t
+                except json.JSONDecodeError:
+                    pass
+        picked = {i for i, t in base.items() if t.get("answer") == "no_sql"}
+        items = [x for x in items if x["id"] in picked]
     if args.ids:
         keep = set(args.ids)
         items = [x for x in items if x["id"] in keep]
@@ -55,7 +71,8 @@ def main() -> None:
     print(f"policy={args.policy} total={len(items)} done={len(done)} todo={len(todo)} "
           f"out={out}", flush=True)
 
-    agent = Agent(k_tables=args.k, max_repairs=args.max_repairs)
+    agent = Agent(client=OllamaClient(num_predict=args.num_predict) if args.num_predict else None,
+                  k_tables=args.k, max_repairs=args.max_repairs)
     t0 = time.time()
     with out.open("a") as f:
         for i, item in enumerate(todo, 1):
