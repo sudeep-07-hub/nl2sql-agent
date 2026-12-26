@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw" / "spider"
 EVAL_DIR = DATA_DIR / "eval"
+CATALOG_DIR = DATA_DIR / "catalog"
 CACHE_DIR = DATA_DIR / "cache"
 RESULTS_DIR = ROOT / "results"
 

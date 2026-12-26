@@ -1,0 +1,447 @@
+{
+ "per_db": {
+  "battle_death": {
+   "tables": 3,
+   "columns": 18,
+   "rows": 28,
+   "columns_with_values": 11,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 107,
+   "schema_chars": 1643
+  },
+  "car_1": {
+   "tables": 6,
+   "columns": 23,
+   "rows": 890,
+   "columns_with_values": 7,
+   "date_columns": 0,
+   "join_edges": 5,
+   "value_entries": 265,
+   "schema_chars": 2314
+  },
+  "concert_singer": {
+   "tables": 4,
+   "columns": 21,
+   "rows": 31,
+   "columns_with_values": 12,
+   "date_columns": 0,
+   "join_edges": 3,
+   "value_entries": 133,
+   "schema_chars": 1689
+  },
+  "course_teach": {
+   "tables": 3,
+   "columns": 10,
+   "rows": 23,
+   "columns_with_values": 5,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 73,
+   "schema_chars": 1080
+  },
+  "cre_Doc_Template_Mgt": {
+   "tables": 4,
+   "columns": 17,
+   "rows": 55,
+   "columns_with_values": 7,
+   "date_columns": 2,
+   "join_edges": 3,
+   "value_entries": 177,
+   "schema_chars": 1838
+  },
+  "dog_kennels": {
+   "tables": 8,
+   "columns": 49,
+   "rows": 72,
+   "columns_with_values": 34,
+   "date_columns": 5,
+   "join_edges": 7,
+   "value_entries": 526,
+   "schema_chars": 8245
+  },
+  "employee_hire_evaluation": {
+   "tables": 4,
+   "columns": 17,
+   "rows": 32,
+   "columns_with_values": 10,
+   "date_columns": 0,
+   "join_edges": 3,
+   "value_entries": 123,
+   "schema_chars": 1644
+  },
+  "flight_2": {
+   "tables": 3,
+   "columns": 13,
+   "rows": 1312,
+   "columns_with_values": 5,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 52,
+   "schema_chars": 1055
+  },
+  "museum_visit": {
+   "tables": 3,
+   "columns": 12,
+   "rows": 20,
+   "columns_with_values": 4,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 71,
+   "schema_chars": 939
+  },
+  "network_1": {
+   "tables": 3,
+   "columns": 7,
+   "rows": 46,
+   "columns_with_values": 1,
+   "date_columns": 0,
+   "join_edges": 4,
+   "value_entries": 81,
+   "schema_chars": 710
+  },
+  "orchestra": {
+   "tables": 4,
+   "columns": 23,
+   "rows": 40,
+   "columns_with_values": 11,
+   "date_columns": 0,
+   "join_edges": 3,
+   "value_entries": 195,
+   "schema_chars": 2412
+  },
+  "pets_1": {
+   "tables": 3,
+   "columns": 14,
+   "rows": 40,
+   "columns_with_values": 5,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 159,
+   "schema_chars": 1193
+  },
+  "poker_player": {
+   "tables": 2,
+   "columns": 11,
+   "rows": 12,
+   "columns_with_values": 3,
+   "date_columns": 0,
+   "join_edges": 1,
+   "value_entries": 58,
+   "schema_chars": 805
+  },
+  "real_estate_properties": {
+   "tables": 5,
+   "columns": 37,
+   "rows": 40,
+   "columns_with_values": 13,
+   "date_columns": 2,
+   "join_edges": 4,
+   "value_entries": 208,
+   "schema_chars": 3874
+  },
+  "singer": {
+   "tables": 2,
+   "columns": 10,
+   "rows": 16,
+   "columns_with_values": 3,
+   "date_columns": 0,
+   "join_edges": 1,
+   "value_entries": 69,
+   "schema_chars": 836
+  },
+  "student_transcripts_tracking": {
+   "tables": 11,
+   "columns": 56,
+   "rows": 165,
+   "columns_with_values": 23,
+   "date_columns": 3,
+   "join_edges": 11,
+   "value_entries": 612,
+   "schema_chars": 7539
+  },
+  "tvshow": {
+   "tables": 3,
+   "columns": 25,
+   "rows": 39,
+   "columns_with_values": 20,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 206,
+   "schema_chars": 2918
+  },
+  "voter_1": {
+   "tables": 3,
+   "columns": 9,
+   "rows": 320,
+   "columns_with_values": 2,
+   "date_columns": 1,
+   "join_edges": 2,
+   "value_entries": 40,
+   "schema_chars": 945
+  },
+  "world_1": {
+   "tables": 3,
+   "columns": 24,
+   "rows": 5302,
+   "columns_with_values": 4,
+   "date_columns": 0,
+   "join_edges": 2,
+   "value_entries": 69,
+   "schema_chars": 2298
+  },
+  "wta_1": {
+   "tables": 3,
+   "columns": 43,
+   "rows": 531377,
+   "columns_with_values": 11,
+   "date_columns": 0,
+   "join_edges": 3,
+   "value_entries": 256,
+   "schema_chars": 2577
+  }
+ },
+ "value_mention_coverage": {
+  "questions": 100,
+  "with_mention": 25,
+  "mentions_total": 38
+ },
+ "examples": [
+  {
+   "id": "q003",
+   "db_id": "battle_death",
+   "question": "Show names, results and bulgarian commanders of the battles with no ships lost in the 'English Channel'.",
+   "mentions": [
+    {
+     "span": "english channel",
+     "value": "English Channel",
+     "table": "ship",
+     "column": "location",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q005",
+   "db_id": "battle_death",
+   "question": "How many ships ended up being 'Captured'?",
+   "mentions": [
+    {
+     "span": "captured",
+     "value": "Captured",
+     "table": "ship",
+     "column": "disposition_of_ship",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q008",
+   "db_id": "car_1",
+   "question": "What are the id and names of the countries which have more than 3 car makers or produce the 'fiat' model?",
+   "mentions": [
+    {
+     "span": "fiat",
+     "value": "Fiat",
+     "table": "car_makers",
+     "column": "FullName",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "fiat",
+     "value": "fiat",
+     "table": "car_makers",
+     "column": "Maker",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "fiat",
+     "value": "fiat",
+     "table": "car_names",
+     "column": "Model",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "fiat",
+     "value": "fiat",
+     "table": "model_list",
+     "column": "Model",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q009",
+   "db_id": "car_1",
+   "question": "What is the smallest weight of the car produced with 8 cylinders on 1974?",
+   "mentions": [
+    {
+     "span": "1974",
+     "value": 1974,
+     "table": "cars_data",
+     "column": "Year",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q010",
+   "db_id": "car_1",
+   "question": "What are the different models for the cards produced after 1980?",
+   "mentions": [
+    {
+     "span": "1980",
+     "value": 1980,
+     "table": "cars_data",
+     "column": "Year",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q013",
+   "db_id": "concert_singer",
+   "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+   "mentions": [
+    {
+     "span": "2014",
+     "value": "2014",
+     "table": "concert",
+     "column": "Year",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "2015",
+     "value": "2015",
+     "table": "concert",
+     "column": "Year",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "2014",
+     "value": "2014",
+     "table": "singer",
+     "column": "Song_release_year",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q024",
+   "db_id": "cre_Doc_Template_Mgt",
+   "question": "What is the document name and template id for document with description with the letter 'w' in it?",
+   "mentions": [
+    {
+     "span": "w",
+     "value": "w",
+     "table": "Documents",
+     "column": "Document_Description",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q036",
+   "db_id": "flight_2",
+   "question": "Which abbreviation corresponds to Jetblue Airways?",
+   "mentions": [
+    {
+     "span": "jetblue airways",
+     "value": "JetBlue Airways",
+     "table": "airlines",
+     "column": "Airline",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "jetblue",
+     "value": "JetBlue",
+     "table": "airlines",
+     "column": "Abbreviation",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q039",
+   "db_id": "flight_2",
+   "question": "List all airline names and their abbreviations in \"USA\".",
+   "mentions": [
+    {
+     "span": "usa",
+     "value": "USA",
+     "table": "airlines",
+     "column": "Country",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q043",
+   "db_id": "museum_visit",
+   "question": "What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?",
+   "mentions": [
+    {
+     "span": "2009",
+     "value": "2009",
+     "table": "museum",
+     "column": "Open_Year",
+     "how": "exact",
+     "score": 1.0
+    },
+    {
+     "span": "2011",
+     "value": "2011",
+     "table": "museum",
+     "column": "Open_Year",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q045",
+   "db_id": "museum_visit",
+   "question": "How many museums were opened after 2013 or before 2008?",
+   "mentions": [
+    {
+     "span": "2008",
+     "value": "2008",
+     "table": "museum",
+     "column": "Open_Year",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  },
+  {
+   "id": "q046",
+   "db_id": "network_1",
+   "question": "What grade is Kyle in?",
+   "mentions": [
+    {
+     "span": "kyle",
+     "value": "Kyle",
+     "table": "Highschooler",
+     "column": "name",
+     "how": "exact",
+     "score": 1.0
+    }
+   ]
+  }
+ ]
+}
