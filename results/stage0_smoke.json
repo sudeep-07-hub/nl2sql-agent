@@ -1,0 +1,41 @@
+{
+ "model": "qwen3:4b",
+ "items": [
+  {
+   "id": "q001",
+   "db_id": "battle_death",
+   "question": "List the name, date and result of each battle.",
+   "model_sql": "SELECT name, date, result FROM battle",
+   "gold_sql": "SELECT name ,  date FROM battle",
+   "latency_ms": 47916.5,
+   "prompt_tokens": 244,
+   "completion_tokens": 405,
+   "cached": false,
+   "raw": "```sql\nSELECT name, date, result FROM battle;\n```"
+  },
+  {
+   "id": "q006",
+   "db_id": "car_1",
+   "question": "What are the different years in which there were cars produced that weighed less than 4000 and also cars that weighted more than 3000?",
+   "model_sql": null,
+   "gold_sql": "SELECT DISTINCT T1.Year FROM CARS_DATA AS T1 WHERE T1.Weight  >  3000 AND T1.weight  <  4000;",
+   "latency_ms": 178886.3,
+   "prompt_tokens": 395,
+   "completion_tokens": 1536,
+   "cached": false,
+   "raw": ""
+  },
+  {
+   "id": "q011",
+   "db_id": "concert_singer",
+   "question": "What are the names, countries, and ages for every singer in descending order of age?",
+   "model_sql": "SELECT Name, Country, Age\nFROM singer\nORDER BY Age DESC",
+   "gold_sql": "SELECT name ,  country ,  age FROM singer ORDER BY age DESC",
+   "latency_ms": 45769.9,
+   "prompt_tokens": 313,
+   "completion_tokens": 360,
+   "cached": false,
+   "raw": "```sql\nSELECT Name, Country, Age\nFROM singer\nORDER BY Age DESC;\n```"
+  }
+ ]
+}

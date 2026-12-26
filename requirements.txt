@@ -1,0 +1,2 @@
+# Stage 0 has no third-party dependencies: stdlib only (urllib, sqlite3, json).
+# Kept empty on purpose; add pinned versions here if a stage introduces a dep.
