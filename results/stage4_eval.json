@@ -99,10 +99,9 @@
    "answerable_labels": {
     "correct": 83,
     "wrong_result": 8,
-    "no_sql": 6,
+    "no_sql": 7,
     "join_error": 1,
-    "false_refusal": 1,
-    "error": 1
+    "false_refusal": 1
    },
    "unanswerable_labels": {
     "refused_unanswerable": 14,
@@ -114,18 +113,17 @@
    "answer_types": {
     "sql": 93,
     "cannot_answer": 15,
-    "no_sql": 6,
-    "error": 1
+    "no_sql": 7
    },
    "repairs": {
     "items_with_repair": 1,
     "repaired_to_success": 1
    },
    "latency": {
-    "wall_s_mean": 457.0746,
-    "llm_ms_mean": 143705.2211,
-    "llm_calls_total": 115,
-    "completion_tokens_total": 193737,
+    "wall_s_mean": 455.0017,
+    "llm_ms_mean": 144357.3826,
+    "llm_calls_total": 116,
+    "completion_tokens_total": 197833,
     "cached_calls": 4
    }
   },
@@ -194,7 +192,74 @@
     "cached_calls": 2
    }
   },
-  "with_retry": null,
-  "retry_n": 0
+  "with_retry": {
+   "policy": "plan",
+   "n_items_expected": 115,
+   "n_missing": 0,
+   "missing_ids": [],
+   "answerable": {
+    "n": 100,
+    "correct": 61,
+    "ex": 0.61
+   },
+   "unanswerable": {
+    "n": 15,
+    "refused_correct": 12,
+    "refusal_rate": 0.8
+   },
+   "overall": 0.6348,
+   "by_complexity": {
+    "easy": {
+     "n": 39,
+     "correct": 25,
+     "acc": 0.641
+    },
+    "medium": {
+     "n": 41,
+     "correct": 27,
+     "acc": 0.6585
+    },
+    "hard": {
+     "n": 20,
+     "correct": 9,
+     "acc": 0.45
+    }
+   },
+   "answerable_labels": {
+    "correct": 61,
+    "plan_unparseable": 22,
+    "wrong_result": 6,
+    "no_sql": 6,
+    "error": 4,
+    "join_error": 1
+   },
+   "unanswerable_labels": {
+    "refused_unanswerable": 12,
+    "plan_unparseable": 2,
+    "fabricated_answer": 1
+   },
+   "failure_causes": {
+    "join_error": 1
+   },
+   "answer_types": {
+    "sql": 69,
+    "plan_unparseable": 24,
+    "cannot_answer": 12,
+    "no_sql": 6,
+    "error": 4
+   },
+   "repairs": {
+    "items_with_repair": 0,
+    "repaired_to_success": 0
+   },
+   "latency": {
+    "wall_s_mean": 268.3658,
+    "llm_ms_mean": 265485.9432,
+    "llm_calls_total": 186,
+    "completion_tokens_total": 402277,
+    "cached_calls": 2
+   }
+  },
+  "retry_n": 87
  }
 }

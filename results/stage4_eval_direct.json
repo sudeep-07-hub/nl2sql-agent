@@ -98,10 +98,9 @@
   "answerable_labels": {
    "correct": 83,
    "wrong_result": 8,
-   "no_sql": 6,
+   "no_sql": 7,
    "join_error": 1,
-   "false_refusal": 1,
-   "error": 1
+   "false_refusal": 1
   },
   "unanswerable_labels": {
    "refused_unanswerable": 14,
@@ -113,18 +112,17 @@
   "answer_types": {
    "sql": 93,
    "cannot_answer": 15,
-   "no_sql": 6,
-   "error": 1
+   "no_sql": 7
   },
   "repairs": {
    "items_with_repair": 1,
    "repaired_to_success": 1
   },
   "latency": {
-   "wall_s_mean": 457.0746,
-   "llm_ms_mean": 143705.2211,
-   "llm_calls_total": 115,
-   "completion_tokens_total": 193737,
+   "wall_s_mean": 455.0017,
+   "llm_ms_mean": 144357.3826,
+   "llm_calls_total": 116,
+   "completion_tokens_total": 197833,
    "cached_calls": 4
   }
  },
@@ -865,11 +863,10 @@
    "db_id": "singer",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "error",
+   "answer": "no_sql",
    "correct": false,
-   "label": "error",
-   "causes": [],
-   "trace_error": "TimeoutError: timed out"
+   "label": "no_sql",
+   "causes": []
   },
   {
    "id": "q073",

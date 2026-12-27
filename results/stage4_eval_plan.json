@@ -61,8 +61,75 @@
    "cached_calls": 2
   }
  },
- "with_retry": null,
- "retry_n": 0,
+ "with_retry": {
+  "policy": "plan",
+  "n_items_expected": 115,
+  "n_missing": 0,
+  "missing_ids": [],
+  "answerable": {
+   "n": 100,
+   "correct": 61,
+   "ex": 0.61
+  },
+  "unanswerable": {
+   "n": 15,
+   "refused_correct": 12,
+   "refusal_rate": 0.8
+  },
+  "overall": 0.6348,
+  "by_complexity": {
+   "easy": {
+    "n": 39,
+    "correct": 25,
+    "acc": 0.641
+   },
+   "medium": {
+    "n": 41,
+    "correct": 27,
+    "acc": 0.6585
+   },
+   "hard": {
+    "n": 20,
+    "correct": 9,
+    "acc": 0.45
+   }
+  },
+  "answerable_labels": {
+   "correct": 61,
+   "plan_unparseable": 22,
+   "wrong_result": 6,
+   "no_sql": 6,
+   "error": 4,
+   "join_error": 1
+  },
+  "unanswerable_labels": {
+   "refused_unanswerable": 12,
+   "plan_unparseable": 2,
+   "fabricated_answer": 1
+  },
+  "failure_causes": {
+   "join_error": 1
+  },
+  "answer_types": {
+   "sql": 69,
+   "plan_unparseable": 24,
+   "cannot_answer": 12,
+   "no_sql": 6,
+   "error": 4
+  },
+  "repairs": {
+   "items_with_repair": 0,
+   "repaired_to_success": 0
+  },
+  "latency": {
+   "wall_s_mean": 268.3658,
+   "llm_ms_mean": 265485.9432,
+   "llm_calls_total": 186,
+   "completion_tokens_total": 402277,
+   "cached_calls": 2
+  }
+ },
+ "retry_n": 87,
  "judged": [
   {
    "id": "q001",
@@ -122,9 +189,9 @@
    "db_id": "car_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -152,10 +219,13 @@
    "db_id": "car_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "sql",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 1,
+   "gold_row_count": 1,
+   "pred_error": null
   },
   {
    "id": "q010",
@@ -202,9 +272,9 @@
    "db_id": "concert_singer",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -212,9 +282,9 @@
    "db_id": "concert_singer",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -222,9 +292,9 @@
    "db_id": "course_teach",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -242,9 +312,9 @@
    "db_id": "course_teach",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -282,9 +352,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -292,9 +362,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -302,9 +372,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -312,9 +382,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -322,9 +392,9 @@
    "db_id": "dog_kennels",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -342,10 +412,15 @@
    "db_id": "dog_kennels",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "sql",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "join_error",
+   "causes": [
+    "join_error"
+   ],
+   "pred_row_count": 1,
+   "gold_row_count": 1,
+   "pred_error": null
   },
   {
    "id": "q029",
@@ -362,9 +437,9 @@
    "db_id": "dog_kennels",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -392,9 +467,9 @@
    "db_id": "employee_hire_evaluation",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -415,9 +490,9 @@
    "db_id": "employee_hire_evaluation",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -425,9 +500,9 @@
    "db_id": "flight_2",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -475,9 +550,9 @@
    "db_id": "museum_visit",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -505,9 +580,9 @@
    "db_id": "museum_visit",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -535,9 +610,9 @@
    "db_id": "network_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -545,9 +620,9 @@
    "db_id": "network_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -565,9 +640,9 @@
    "db_id": "network_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -575,10 +650,13 @@
    "db_id": "orchestra",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 12,
+   "gold_row_count": 12,
+   "pred_error": null
   },
   {
    "id": "q052",
@@ -595,9 +673,9 @@
    "db_id": "orchestra",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -605,9 +683,9 @@
    "db_id": "orchestra",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -635,9 +713,9 @@
    "db_id": "pets_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -645,9 +723,9 @@
    "db_id": "pets_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -655,9 +733,9 @@
    "db_id": "pets_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -665,9 +743,9 @@
    "db_id": "pets_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -675,9 +753,9 @@
    "db_id": "poker_player",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -685,9 +763,9 @@
    "db_id": "poker_player",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -695,19 +773,20 @@
    "db_id": "poker_player",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "error",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "error",
+   "causes": [],
+   "trace_error": "TimeoutError: timed out"
   },
   {
    "id": "q064",
    "db_id": "poker_player",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -715,9 +794,9 @@
    "db_id": "poker_player",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -725,9 +804,9 @@
    "db_id": "real_estate_properties",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -735,19 +814,22 @@
    "db_id": "real_estate_properties",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "sql",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 7,
+   "gold_row_count": 8,
+   "pred_error": null
   },
   {
    "id": "q068",
    "db_id": "real_estate_properties",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -765,19 +847,20 @@
    "db_id": "singer",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "error",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "error",
+   "causes": [],
+   "trace_error": "TimeoutError: timed out"
   },
   {
    "id": "q071",
    "db_id": "singer",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -785,9 +868,9 @@
    "db_id": "singer",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -795,9 +878,9 @@
    "db_id": "singer",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -805,9 +888,9 @@
    "db_id": "singer",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -825,9 +908,9 @@
    "db_id": "student_transcripts_tracking",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -835,9 +918,9 @@
    "db_id": "student_transcripts_tracking",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -845,9 +928,9 @@
    "db_id": "student_transcripts_tracking",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -885,9 +968,9 @@
    "db_id": "tvshow",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -895,9 +978,9 @@
    "db_id": "tvshow",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -905,9 +988,9 @@
    "db_id": "tvshow",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -915,9 +998,9 @@
    "db_id": "voter_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "no_sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "no_sql",
    "causes": []
   },
   {
@@ -935,9 +1018,9 @@
    "db_id": "voter_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -965,9 +1048,9 @@
    "db_id": "world_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -975,9 +1058,9 @@
    "db_id": "world_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -995,9 +1078,9 @@
    "db_id": "world_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -1005,10 +1088,13 @@
    "db_id": "world_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "sql",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 16,
+   "gold_row_count": 20,
+   "pred_error": null
   },
   {
    "id": "q095",
@@ -1025,29 +1111,31 @@
    "db_id": "wta_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "error",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "error",
+   "causes": [],
+   "trace_error": "TimeoutError: timed out"
   },
   {
    "id": "q097",
    "db_id": "wta_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "plan_unparseable",
+   "answer": "error",
    "correct": false,
-   "label": "plan_unparseable",
-   "causes": []
+   "label": "error",
+   "causes": [],
+   "trace_error": "TimeoutError: timed out"
   },
   {
    "id": "q098",
    "db_id": "wta_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -1075,9 +1163,9 @@
    "db_id": "battle_death",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
@@ -1085,9 +1173,9 @@
    "db_id": "car_1",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
@@ -1095,9 +1183,9 @@
    "db_id": "concert_singer",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
@@ -1105,9 +1193,9 @@
    "db_id": "course_teach",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
+   "answer": "sql",
    "correct": false,
-   "label": "plan_unparseable",
+   "label": "fabricated_answer",
    "causes": []
   },
   {
@@ -1125,9 +1213,9 @@
    "db_id": "dog_kennels",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
@@ -1135,9 +1223,9 @@
    "db_id": "employee_hire_evaluation",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
@@ -1185,9 +1273,9 @@
    "db_id": "pets_1",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "plan_unparseable",
-   "correct": false,
-   "label": "plan_unparseable",
+   "answer": "cannot_answer",
+   "correct": true,
+   "label": "refused_unanswerable",
    "causes": []
   },
   {
