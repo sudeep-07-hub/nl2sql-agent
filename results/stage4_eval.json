@@ -199,15 +199,15 @@
    "missing_ids": [],
    "answerable": {
     "n": 100,
-    "correct": 61,
-    "ex": 0.61
+    "correct": 64,
+    "ex": 0.64
    },
    "unanswerable": {
     "n": 15,
     "refused_correct": 12,
     "refusal_rate": 0.8
    },
-   "overall": 0.6348,
+   "overall": 0.6609,
    "by_complexity": {
     "easy": {
      "n": 39,
@@ -216,21 +216,20 @@
     },
     "medium": {
      "n": 41,
-     "correct": 27,
-     "acc": 0.6585
+     "correct": 28,
+     "acc": 0.6829
     },
     "hard": {
      "n": 20,
-     "correct": 9,
-     "acc": 0.45
+     "correct": 11,
+     "acc": 0.55
     }
    },
    "answerable_labels": {
-    "correct": 61,
+    "correct": 64,
     "plan_unparseable": 22,
+    "no_sql": 7,
     "wrong_result": 6,
-    "no_sql": 6,
-    "error": 4,
     "join_error": 1
    },
    "unanswerable_labels": {
@@ -242,22 +241,21 @@
     "join_error": 1
    },
    "answer_types": {
-    "sql": 69,
+    "sql": 72,
     "plan_unparseable": 24,
     "cannot_answer": 12,
-    "no_sql": 6,
-    "error": 4
+    "no_sql": 7
    },
    "repairs": {
     "items_with_repair": 0,
     "repaired_to_success": 0
    },
    "latency": {
-    "wall_s_mean": 268.3658,
-    "llm_ms_mean": 265485.9432,
-    "llm_calls_total": 186,
-    "completion_tokens_total": 402277,
-    "cached_calls": 2
+    "wall_s_mean": 268.6983,
+    "llm_ms_mean": 273088.6226,
+    "llm_calls_total": 194,
+    "completion_tokens_total": 427817,
+    "cached_calls": 4
    }
   },
   "retry_n": 87
