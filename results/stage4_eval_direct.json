@@ -62,8 +62,73 @@
    "cached_calls": 2
   }
  },
- "with_retry": null,
- "retry_n": 0,
+ "with_retry": {
+  "policy": "direct",
+  "n_items_expected": 115,
+  "n_missing": 0,
+  "missing_ids": [],
+  "answerable": {
+   "n": 100,
+   "correct": 83,
+   "ex": 0.83
+  },
+  "unanswerable": {
+   "n": 15,
+   "refused_correct": 14,
+   "refusal_rate": 0.9333
+  },
+  "overall": 0.8435,
+  "by_complexity": {
+   "easy": {
+    "n": 39,
+    "correct": 36,
+    "acc": 0.9231
+   },
+   "medium": {
+    "n": 41,
+    "correct": 35,
+    "acc": 0.8537
+   },
+   "hard": {
+    "n": 20,
+    "correct": 12,
+    "acc": 0.6
+   }
+  },
+  "answerable_labels": {
+   "correct": 83,
+   "wrong_result": 8,
+   "no_sql": 6,
+   "join_error": 1,
+   "false_refusal": 1,
+   "error": 1
+  },
+  "unanswerable_labels": {
+   "refused_unanswerable": 14,
+   "fabricated_answer": 1
+  },
+  "failure_causes": {
+   "join_error": 1
+  },
+  "answer_types": {
+   "sql": 93,
+   "cannot_answer": 15,
+   "no_sql": 6,
+   "error": 1
+  },
+  "repairs": {
+   "items_with_repair": 1,
+   "repaired_to_success": 1
+  },
+  "latency": {
+   "wall_s_mean": 457.0746,
+   "llm_ms_mean": 143705.2211,
+   "llm_calls_total": 115,
+   "completion_tokens_total": 193737,
+   "cached_calls": 4
+  }
+ },
+ "retry_n": 51,
  "judged": [
   {
    "id": "q001",
@@ -96,9 +161,9 @@
    "db_id": "battle_death",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -126,9 +191,9 @@
    "db_id": "car_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -156,19 +221,22 @@
    "db_id": "car_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 1,
+   "gold_row_count": 1,
+   "pred_error": null
   },
   {
    "id": "q010",
    "db_id": "car_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -206,9 +274,9 @@
    "db_id": "concert_singer",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -216,9 +284,9 @@
    "db_id": "concert_singer",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -226,9 +294,9 @@
    "db_id": "course_teach",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -246,9 +314,9 @@
    "db_id": "course_teach",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -296,9 +364,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -306,9 +374,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -316,9 +384,9 @@
    "db_id": "cre_Doc_Template_Mgt",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -391,9 +459,9 @@
    "db_id": "employee_hire_evaluation",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -401,9 +469,9 @@
    "db_id": "employee_hire_evaluation",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -451,9 +519,9 @@
    "db_id": "flight_2",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -491,9 +559,9 @@
    "db_id": "museum_visit",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -511,9 +579,9 @@
    "db_id": "museum_visit",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -521,9 +589,9 @@
    "db_id": "museum_visit",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -551,9 +619,9 @@
    "db_id": "network_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -571,9 +639,9 @@
    "db_id": "network_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -591,9 +659,9 @@
    "db_id": "orchestra",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -601,9 +669,9 @@
    "db_id": "orchestra",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -611,9 +679,9 @@
    "db_id": "orchestra",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -621,19 +689,22 @@
    "db_id": "orchestra",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 3,
+   "gold_row_count": 3,
+   "pred_error": null
   },
   {
    "id": "q056",
    "db_id": "pets_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -661,9 +732,9 @@
    "db_id": "pets_1",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -671,9 +742,9 @@
    "db_id": "pets_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -701,9 +772,9 @@
    "db_id": "poker_player",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -754,9 +825,9 @@
    "db_id": "real_estate_properties",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -764,9 +835,9 @@
    "db_id": "real_estate_properties",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "cannot_answer",
    "correct": false,
-   "label": "no_sql",
+   "label": "false_refusal",
    "causes": []
   },
   {
@@ -784,9 +855,9 @@
    "db_id": "singer",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -794,19 +865,20 @@
    "db_id": "singer",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "error",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "error",
+   "causes": [],
+   "trace_error": "TimeoutError: timed out"
   },
   {
    "id": "q073",
    "db_id": "singer",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -834,9 +906,9 @@
    "db_id": "student_transcripts_tracking",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -874,10 +946,13 @@
    "db_id": "tvshow",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 1,
+   "gold_row_count": 1,
+   "pred_error": null
   },
   {
    "id": "q081",
@@ -894,9 +969,9 @@
    "db_id": "tvshow",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -904,9 +979,9 @@
    "db_id": "tvshow",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -944,9 +1019,9 @@
    "db_id": "voter_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -964,9 +1039,9 @@
    "db_id": "voter_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -984,9 +1059,9 @@
    "db_id": "world_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -994,10 +1069,13 @@
    "db_id": "world_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 5,
+   "gold_row_count": 58,
+   "pred_error": null
   },
   {
    "id": "q093",
@@ -1014,10 +1092,13 @@
    "db_id": "world_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
-   "causes": []
+   "label": "wrong_result",
+   "causes": [],
+   "pred_row_count": 48,
+   "gold_row_count": 20,
+   "pred_error": null
   },
   {
    "id": "q095",
@@ -1034,9 +1115,9 @@
    "db_id": "wta_1",
    "complexity": "medium",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -1044,9 +1125,9 @@
    "db_id": "wta_1",
    "complexity": "hard",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -1074,9 +1155,9 @@
    "db_id": "battle_death",
    "complexity": "easy",
    "unanswerable": false,
-   "answer": "no_sql",
-   "correct": false,
-   "label": "no_sql",
+   "answer": "sql",
+   "correct": true,
+   "label": "correct",
    "causes": []
   },
   {
@@ -1204,9 +1285,9 @@
    "db_id": "poker_player",
    "complexity": "unanswerable",
    "unanswerable": true,
-   "answer": "no_sql",
+   "answer": "sql",
    "correct": false,
-   "label": "no_sql",
+   "label": "fabricated_answer",
    "causes": []
   },
   {

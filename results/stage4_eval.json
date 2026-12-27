@@ -63,6 +63,137 @@
     "cached_calls": 2
    }
   },
+  "with_retry": {
+   "policy": "direct",
+   "n_items_expected": 115,
+   "n_missing": 0,
+   "missing_ids": [],
+   "answerable": {
+    "n": 100,
+    "correct": 83,
+    "ex": 0.83
+   },
+   "unanswerable": {
+    "n": 15,
+    "refused_correct": 14,
+    "refusal_rate": 0.9333
+   },
+   "overall": 0.8435,
+   "by_complexity": {
+    "easy": {
+     "n": 39,
+     "correct": 36,
+     "acc": 0.9231
+    },
+    "medium": {
+     "n": 41,
+     "correct": 35,
+     "acc": 0.8537
+    },
+    "hard": {
+     "n": 20,
+     "correct": 12,
+     "acc": 0.6
+    }
+   },
+   "answerable_labels": {
+    "correct": 83,
+    "wrong_result": 8,
+    "no_sql": 6,
+    "join_error": 1,
+    "false_refusal": 1,
+    "error": 1
+   },
+   "unanswerable_labels": {
+    "refused_unanswerable": 14,
+    "fabricated_answer": 1
+   },
+   "failure_causes": {
+    "join_error": 1
+   },
+   "answer_types": {
+    "sql": 93,
+    "cannot_answer": 15,
+    "no_sql": 6,
+    "error": 1
+   },
+   "repairs": {
+    "items_with_repair": 1,
+    "repaired_to_success": 1
+   },
+   "latency": {
+    "wall_s_mean": 457.0746,
+    "llm_ms_mean": 143705.2211,
+    "llm_calls_total": 115,
+    "completion_tokens_total": 193737,
+    "cached_calls": 4
+   }
+  },
+  "retry_n": 51
+ },
+ "plan": {
+  "strict": {
+   "policy": "plan",
+   "n_items_expected": 115,
+   "n_missing": 0,
+   "missing_ids": [],
+   "answerable": {
+    "n": 100,
+    "correct": 20,
+    "ex": 0.2
+   },
+   "unanswerable": {
+    "n": 15,
+    "refused_correct": 6,
+    "refusal_rate": 0.4
+   },
+   "overall": 0.2261,
+   "by_complexity": {
+    "easy": {
+     "n": 39,
+     "correct": 11,
+     "acc": 0.2821
+    },
+    "medium": {
+     "n": 41,
+     "correct": 9,
+     "acc": 0.2195
+    },
+    "hard": {
+     "n": 20,
+     "correct": 0,
+     "acc": 0.0
+    }
+   },
+   "answerable_labels": {
+    "plan_unparseable": 69,
+    "correct": 20,
+    "no_sql": 9,
+    "wrong_result": 2
+   },
+   "unanswerable_labels": {
+    "plan_unparseable": 9,
+    "refused_unanswerable": 6
+   },
+   "failure_causes": {},
+   "answer_types": {
+    "plan_unparseable": 78,
+    "sql": 22,
+    "no_sql": 9,
+    "cannot_answer": 6
+   },
+   "repairs": {
+    "items_with_repair": 0,
+    "repaired_to_success": 0
+   },
+   "latency": {
+    "wall_s_mean": 105.9617,
+    "llm_ms_mean": 106686.9357,
+    "llm_calls_total": 146,
+    "completion_tokens_total": 183530,
+    "cached_calls": 2
+   }
+  },
   "with_retry": null,
   "retry_n": 0
  }

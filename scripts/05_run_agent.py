@@ -34,7 +34,9 @@ def main() -> None:
     ap.add_argument("--num-predict", type=int, default=None,
                     help="override reasoning+SQL token budget (default: config 1536)")
     ap.add_argument("--select-no-sql-from", default=None,
-                    help="JSONL of base traces; run only ids whose answer is 'no_sql'")
+                    help="JSONL of base traces; run only ids whose answer is in --select-answers")
+    ap.add_argument("--select-answers", nargs="*", default=["no_sql"],
+                    help="answer types to select from the base trace (default: no_sql)")
     args = ap.parse_args()
 
     items = load_eval_set()["items"]
@@ -47,7 +49,8 @@ def main() -> None:
                     base[t["id"]] = t
                 except json.JSONDecodeError:
                     pass
-        picked = {i for i, t in base.items() if t.get("answer") == "no_sql"}
+        wanted = set(args.select_answers)
+        picked = {i for i, t in base.items() if t.get("answer") in wanted}
         items = [x for x in items if x["id"] in picked]
     if args.ids:
         keep = set(args.ids)
