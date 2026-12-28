@@ -1,0 +1,1475 @@
+{
+ "results": {
+  "direct": {
+   "strict": {
+    "policy": "direct",
+    "n_items_expected": 115,
+    "n_missing": 0,
+    "missing_ids": [],
+    "answerable": {
+     "n": 100,
+     "correct": 46,
+     "ex": 0.46
+    },
+    "unanswerable": {
+     "n": 15,
+     "refused_correct": 14,
+     "refusal_rate": 0.9333
+    },
+    "overall": 0.5217,
+    "by_complexity": {
+     "easy": {
+      "n": 39,
+      "correct": 25,
+      "acc": 0.641
+     },
+     "medium": {
+      "n": 41,
+      "correct": 20,
+      "acc": 0.4878
+     },
+     "hard": {
+      "n": 20,
+      "correct": 1,
+      "acc": 0.05
+     }
+    },
+    "answerable_labels": {
+     "no_sql": 50,
+     "correct": 46,
+     "wrong_result": 3,
+     "join_error": 1
+    },
+    "unanswerable_labels": {
+     "refused_unanswerable": 14,
+     "no_sql": 1
+    },
+    "failure_causes": {
+     "join_error": 1
+    },
+    "answer_types": {
+     "no_sql": 51,
+     "sql": 50,
+     "cannot_answer": 14
+    },
+    "repairs": {
+     "items_with_repair": 1,
+     "repaired_to_success": 1
+    },
+    "latency": {
+     "wall_s_mean": 66.5661,
+     "llm_ms_mean": 67199.1339,
+     "llm_calls_total": 117,
+     "completion_tokens_total": 138005,
+     "cached_calls": 2
+    }
+   },
+   "with_retry": {
+    "policy": "direct",
+    "n_items_expected": 115,
+    "n_missing": 0,
+    "missing_ids": [],
+    "answerable": {
+     "n": 100,
+     "correct": 83,
+     "ex": 0.83
+    },
+    "unanswerable": {
+     "n": 15,
+     "refused_correct": 14,
+     "refusal_rate": 0.9333
+    },
+    "overall": 0.8435,
+    "by_complexity": {
+     "easy": {
+      "n": 39,
+      "correct": 36,
+      "acc": 0.9231
+     },
+     "medium": {
+      "n": 41,
+      "correct": 35,
+      "acc": 0.8537
+     },
+     "hard": {
+      "n": 20,
+      "correct": 12,
+      "acc": 0.6
+     }
+    },
+    "answerable_labels": {
+     "correct": 83,
+     "wrong_result": 8,
+     "no_sql": 7,
+     "join_error": 1,
+     "false_refusal": 1
+    },
+    "unanswerable_labels": {
+     "refused_unanswerable": 14,
+     "fabricated_answer": 1
+    },
+    "failure_causes": {
+     "join_error": 1
+    },
+    "answer_types": {
+     "sql": 93,
+     "cannot_answer": 15,
+     "no_sql": 7
+    },
+    "repairs": {
+     "items_with_repair": 1,
+     "repaired_to_success": 1
+    },
+    "latency": {
+     "wall_s_mean": 455.0017,
+     "llm_ms_mean": 144357.3826,
+     "llm_calls_total": 116,
+     "completion_tokens_total": 197833,
+     "cached_calls": 4
+    }
+   }
+  },
+  "plan": {
+   "strict": {
+    "policy": "plan",
+    "n_items_expected": 115,
+    "n_missing": 0,
+    "missing_ids": [],
+    "answerable": {
+     "n": 100,
+     "correct": 20,
+     "ex": 0.2
+    },
+    "unanswerable": {
+     "n": 15,
+     "refused_correct": 6,
+     "refusal_rate": 0.4
+    },
+    "overall": 0.2261,
+    "by_complexity": {
+     "easy": {
+      "n": 39,
+      "correct": 11,
+      "acc": 0.2821
+     },
+     "medium": {
+      "n": 41,
+      "correct": 9,
+      "acc": 0.2195
+     },
+     "hard": {
+      "n": 20,
+      "correct": 0,
+      "acc": 0.0
+     }
+    },
+    "answerable_labels": {
+     "plan_unparseable": 69,
+     "correct": 20,
+     "no_sql": 9,
+     "wrong_result": 2
+    },
+    "unanswerable_labels": {
+     "plan_unparseable": 9,
+     "refused_unanswerable": 6
+    },
+    "failure_causes": {},
+    "answer_types": {
+     "plan_unparseable": 78,
+     "sql": 22,
+     "no_sql": 9,
+     "cannot_answer": 6
+    },
+    "repairs": {
+     "items_with_repair": 0,
+     "repaired_to_success": 0
+    },
+    "latency": {
+     "wall_s_mean": 105.9617,
+     "llm_ms_mean": 106686.9357,
+     "llm_calls_total": 146,
+     "completion_tokens_total": 183530,
+     "cached_calls": 2
+    }
+   },
+   "with_retry": {
+    "policy": "plan",
+    "n_items_expected": 115,
+    "n_missing": 0,
+    "missing_ids": [],
+    "answerable": {
+     "n": 100,
+     "correct": 64,
+     "ex": 0.64
+    },
+    "unanswerable": {
+     "n": 15,
+     "refused_correct": 12,
+     "refusal_rate": 0.8
+    },
+    "overall": 0.6609,
+    "by_complexity": {
+     "easy": {
+      "n": 39,
+      "correct": 25,
+      "acc": 0.641
+     },
+     "medium": {
+      "n": 41,
+      "correct": 28,
+      "acc": 0.6829
+     },
+     "hard": {
+      "n": 20,
+      "correct": 11,
+      "acc": 0.55
+     }
+    },
+    "answerable_labels": {
+     "correct": 64,
+     "plan_unparseable": 22,
+     "no_sql": 7,
+     "wrong_result": 6,
+     "join_error": 1
+    },
+    "unanswerable_labels": {
+     "refused_unanswerable": 12,
+     "plan_unparseable": 2,
+     "fabricated_answer": 1
+    },
+    "failure_causes": {
+     "join_error": 1
+    },
+    "answer_types": {
+     "sql": 72,
+     "plan_unparseable": 24,
+     "cannot_answer": 12,
+     "no_sql": 7
+    },
+    "repairs": {
+     "items_with_repair": 0,
+     "repaired_to_success": 0
+    },
+    "latency": {
+     "wall_s_mean": 268.6983,
+     "llm_ms_mean": 273088.6226,
+     "llm_calls_total": 194,
+     "completion_tokens_total": 427817,
+     "cached_calls": 4
+    }
+   }
+  }
+ },
+ "linker": {
+  "meta": {
+   "n_questions": 100,
+   "n_dbs": 20,
+   "ks": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "ks_union": [
+    1,
+    3,
+    5,
+    10
+   ],
+   "gold_table_sizes": {
+    "1": 66,
+    "2": 30,
+    "3": 4
+   },
+   "union_tables": 873,
+   "union_dbs": 166
+  },
+  "e1": {
+   "bm25": {
+    "full@1": 0.64,
+    "part@1": 0.7883,
+    "full@2": 0.85,
+    "part@2": 0.9317,
+    "full@3": 0.93,
+    "part@3": 0.9683,
+    "full@5": 0.95,
+    "part@5": 0.9767
+   },
+   "bm25+value+name": {
+    "full@1": 0.64,
+    "part@1": 0.7833,
+    "full@2": 0.85,
+    "part@2": 0.9267,
+    "full@3": 0.97,
+    "part@3": 0.985,
+    "full@5": 0.97,
+    "part@5": 0.985
+   },
+   "full(+fk)": {
+    "full@1": 0.64,
+    "part@1": 0.7833,
+    "full@2": 0.87,
+    "part@2": 0.9367,
+    "full@3": 1.0,
+    "part@3": 1.0,
+    "full@5": 1.0,
+    "part@5": 1.0
+   }
+  },
+  "e1_big_schema_subset": {
+   "dbs": [
+    "car_1",
+    "dog_kennels",
+    "student_transcripts_tracking"
+   ],
+   "n_questions": 15,
+   "metrics": {
+    "bm25": {
+     "full@1": 0.6667,
+     "part@1": 0.8111,
+     "full@2": 0.8,
+     "part@2": 0.9222,
+     "full@3": 0.8667,
+     "part@3": 0.9556,
+     "full@5": 0.9333,
+     "part@5": 0.9778
+    },
+    "bm25+value+name": {
+     "full@1": 0.5333,
+     "part@1": 0.6444,
+     "full@2": 0.7333,
+     "part@2": 0.8556,
+     "full@3": 1.0,
+     "part@3": 1.0,
+     "full@5": 1.0,
+     "part@5": 1.0
+    },
+    "full(+fk)": {
+     "full@1": 0.5333,
+     "part@1": 0.6444,
+     "full@2": 0.7333,
+     "part@2": 0.8556,
+     "full@3": 1.0,
+     "part@3": 1.0,
+     "full@5": 1.0,
+     "part@5": 1.0
+    }
+   }
+  },
+  "e2": {
+   "metrics": {
+    "full@1": 0.55,
+    "part@1": 0.6833,
+    "full@3": 0.79,
+    "part@3": 0.8683,
+    "full@5": 0.83,
+    "part@5": 0.8867,
+    "full@10": 0.87,
+    "part@10": 0.92
+   },
+   "random_full": {
+    "1": 0.0008,
+    "3": 0.0023,
+    "5": 0.0038,
+    "10": 0.0076
+   }
+  },
+  "examples_union": [
+   {
+    "id": "q001",
+    "db_id": "battle_death",
+    "question": "List the name, date and result of each battle.",
+    "gold": [
+     "battle_death::battle"
+    ],
+    "top5": [
+     "battle_death::battle",
+     "battle_death::ship",
+     "city_record::match",
+     "e_learning::Student_Tests_Taken",
+     "music_4::music_festival"
+    ],
+    "hit": true
+   },
+   {
+    "id": "q002",
+    "db_id": "battle_death",
+    "question": "What is the ship id and name that caused most total injuries?",
+    "gold": [
+     "battle_death::death",
+     "battle_death::ship"
+    ],
+    "top5": [
+     "battle_death::death",
+     "battle_death::ship",
+     "ship_mission::ship",
+     "ship_1::Ship",
+     "game_injury::injury_accident"
+    ],
+    "hit": true
+   },
+   {
+    "id": "q003",
+    "db_id": "battle_death",
+    "question": "Show names, results and bulgarian commanders of the battles with no ships lost in the 'English Channel'.",
+    "gold": [
+     "battle_death::battle",
+     "battle_death::ship"
+    ],
+    "top5": [
+     "battle_death::battle",
+     "battle_death::ship",
+     "program_share::channel",
+     "ship_mission::ship",
+     "ship_1::Ship"
+    ],
+    "hit": true
+   },
+   {
+    "id": "q004",
+    "db_id": "battle_death",
+    "question": "List the name and tonnage ordered by in descending alphaetical order for the names.",
+    "gold": [
+     "battle_death::ship"
+    ],
+    "top5": [
+     "ship_mission::ship",
+     "battle_death::ship",
+     "customers_and_addresses::Customer_Orders",
+     "tracking_orders::Orders",
+     "customers_and_invoices::Orders"
+    ],
+    "hit": true
+   }
+  ]
+ },
+ "misses": {
+  "direct": [
+   {
+    "id": "q001",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "List the name, date and result of each battle.",
+    "gold_sql": "SELECT name ,  date FROM battle",
+    "final_sql": "SELECT name, date, result FROM battle",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "battle",
+     "ship",
+     "death"
+    ],
+    "pred_rows": 8,
+    "gold_rows": 8
+   },
+   {
+    "id": "q002",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What is the ship id and name that caused most total injuries?",
+    "gold_sql": "SELECT T2.id ,  T2.name FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id GROUP BY T2.id ORDER BY count(*) DESC LIMIT 1",
+    "final_sql": "SELECT ship.id, ship.name\nFROM death\nJOIN ship ON death.caused_by_ship_id = ship.id\nGROUP BY ship.id, ship.name\nORDER BY SUM(death.injured) DESC\nLIMIT 1",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "ship",
+     "death",
+     "battle"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q008",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the id and names of the countries which have more than 3 car makers or produce the 'fiat' model?",
+    "gold_sql": "SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.countryId HAVING count(*)  >  3 UNION SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country JOIN MODEL_LIST AS T3 ON T2.Id  =  T3.Maker WHERE T3.Model  =  'fiat';",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "car_makers",
+     "countries",
+     "model_list"
+    ],
+    "pred_rows": null,
+    "gold_rows": 4
+   },
+   {
+    "id": "q009",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What is the smallest weight of the car produced with 8 cylinders on 1974?",
+    "gold_sql": "SELECT Weight FROM CARS_DATA WHERE Cylinders  =  4 AND YEAR  =  1974 ORDER BY Weight ASC LIMIT 1;",
+    "final_sql": "SELECT MIN(Weight) FROM cars_data WHERE Year = 1974 AND Cylinders = 8",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "cars_data",
+     "car_names",
+     "car_makers"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q013",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+    "gold_sql": "SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2014 INTERSECT SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2015",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "concert",
+     "stadium",
+     "singer"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q028",
+    "label": "join_error",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "Tell me the number of dogs that have received any treatment.",
+    "gold_sql": "SELECT count(*) FROM Dogs WHERE dog_id NOT IN ( SELECT dog_id FROM Treatments )",
+    "final_sql": "SELECT COUNT(DISTINCT dog_id) FROM Treatments",
+    "answer": "sql",
+    "causes": [
+     "join_error"
+    ],
+    "linked_tables": [
+     "Dogs",
+     "Treatments",
+     "Treatment_Types"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q040",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are airlines that have flights arriving at airport 'AHD'?",
+    "gold_sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.DestAirport  =  \"AHD\"",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "flights",
+     "airlines",
+     "airports"
+    ],
+    "pred_rows": null,
+    "gold_rows": 0
+   },
+   {
+    "id": "q043",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?",
+    "gold_sql": "SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  <  2009 INTERSECT SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  >  2011",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "museum",
+     "visitor",
+     "visit"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q055",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the major record formats of orchestras, sorted by their frequency?",
+    "gold_sql": "SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) ASC",
+    "final_sql": "SELECT \"Major_Record_Format\", COUNT(*) AS Frequency\nFROM orchestra\nGROUP BY \"Major_Record_Format\"\nORDER BY Frequency DESC",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "orchestra",
+     "conductor",
+     "performance"
+    ],
+    "pred_rows": 3,
+    "gold_rows": 3
+   },
+   {
+    "id": "q067",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the names of properties that are either houses or apartments with more than 1 room?",
+    "gold_sql": "SELECT property_name FROM Properties WHERE property_type_code  =  \"House\" UNION SELECT property_name FROM Properties WHERE property_type_code  =  \"Apartment\" AND room_count  >  1",
+    "final_sql": "SELECT property_name\nFROM Properties\nWHERE property_type_code IN ('House', 'Apartment')\n  AND room_count > 1",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "Properties",
+     "Ref_Property_Types",
+     "Other_Property_Features"
+    ],
+    "pred_rows": 7,
+    "gold_rows": 8
+   },
+   {
+    "id": "q069",
+    "label": "false_refusal",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "Show the property type descriptions of properties belonging to that code.",
+    "gold_sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code",
+    "final_sql": null,
+    "answer": "cannot_answer",
+    "causes": [],
+    "linked_tables": [
+     "Properties",
+     "Ref_Property_Types",
+     "Other_Property_Features"
+    ],
+    "pred_rows": null,
+    "gold_rows": 5
+   },
+   {
+    "id": "q072",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the names of the singers that have more than one songs?",
+    "gold_sql": "SELECT T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name HAVING COUNT(*)  >  1",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "song",
+     "singer"
+    ],
+    "pred_rows": null,
+    "gold_rows": 2
+   },
+   {
+    "id": "q077",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What is the name of the semester with no students enrolled?",
+    "gold_sql": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "Students",
+     "Semesters",
+     "Student_Enrolment"
+    ],
+    "pred_rows": null,
+    "gold_rows": 6
+   },
+   {
+    "id": "q080",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "Find the production code and channel of the most recently aired cartoon.",
+    "gold_sql": "SELECT production_code ,  channel FROM cartoon ORDER BY original_air_date LIMIT 1",
+    "final_sql": "SELECT Cartoon.Production_code, TV_Channel.series_name\nFROM Cartoon\nJOIN TV_Channel ON Cartoon.Channel = TV_Channel.id\nORDER BY Cartoon.Original_air_date DESC\nLIMIT 1",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "Cartoon",
+     "TV_series",
+     "TV_Channel"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q086",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What is the area code in which the most voters voted?",
+    "gold_sql": "SELECT T1.area_code FROM area_code_state AS T1 JOIN votes AS T2 ON T1.state  =  T2.state GROUP BY T1.area_code ORDER BY count(*) DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "AREA_CODE_STATE",
+     "VOTES"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q092",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the African countries that have a  population less than any country in Asia?",
+    "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Africa\"  AND population  <  (SELECT max(population) FROM country WHERE Continent  =  \"Asia\")",
+    "final_sql": "SELECT country.Name\nFROM country\nWHERE country.Continent = 'Africa'\nAND country.Population < (\n    SELECT MIN(country.Population)\n    FROM country\n    WHERE country.Continent = 'Asia'\n)",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "country",
+     "city",
+     "countrylanguage"
+    ],
+    "pred_rows": 5,
+    "gold_rows": 58
+   },
+   {
+    "id": "q094",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the regions that use English or Dutch?",
+    "gold_sql": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" OR T2.Language  =  \"Dutch\"",
+    "final_sql": "SELECT country.Region\nFROM country\nJOIN countrylanguage ON country.Code = countrylanguage.CountryCode\nWHERE countrylanguage.Language IN ('English', 'Dutch') AND countrylanguage.IsOfficial = 'T'",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "country",
+     "city",
+     "countrylanguage"
+    ],
+    "pred_rows": 48,
+    "gold_rows": 20
+   },
+   {
+    "id": "u013",
+    "label": "fabricated_answer",
+    "unanswerable": true,
+    "complexity": "unanswerable",
+    "question": "How many poker players have won a World Series of Poker bracelet?",
+    "gold_sql": null,
+    "final_sql": "SELECT COUNT(*) FROM poker_player WHERE \"Best_Finish\" = 1.0",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "poker_player",
+     "people"
+    ],
+    "pred_rows": 1,
+    "gold_rows": null
+   }
+  ],
+  "plan": [
+   {
+    "id": "q001",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "List the name, date and result of each battle.",
+    "gold_sql": "SELECT name ,  date FROM battle",
+    "final_sql": "SELECT name, date, result FROM battle",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "battle",
+     "ship",
+     "death"
+    ],
+    "pred_rows": 8,
+    "gold_rows": 8
+   },
+   {
+    "id": "q002",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What is the ship id and name that caused most total injuries?",
+    "gold_sql": "SELECT T2.id ,  T2.name FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id GROUP BY T2.id ORDER BY count(*) DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "ship",
+     "death",
+     "battle"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q003",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "Show names, results and bulgarian commanders of the battles with no ships lost in the 'English Channel'.",
+    "gold_sql": "SELECT name ,  RESULT ,  bulgarian_commander FROM battle EXCEPT SELECT T1.name ,  T1.result ,  T1.bulgarian_commander FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.location  =  'English Channel'",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "ship",
+     "battle",
+     "death"
+    ],
+    "pred_rows": null,
+    "gold_rows": 3
+   },
+   {
+    "id": "q008",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the id and names of the countries which have more than 3 car makers or produce the 'fiat' model?",
+    "gold_sql": "SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.countryId HAVING count(*)  >  3 UNION SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country JOIN MODEL_LIST AS T3 ON T2.Id  =  T3.Maker WHERE T3.Model  =  'fiat';",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "car_makers",
+     "countries",
+     "model_list"
+    ],
+    "pred_rows": null,
+    "gold_rows": 4
+   },
+   {
+    "id": "q009",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What is the smallest weight of the car produced with 8 cylinders on 1974?",
+    "gold_sql": "SELECT Weight FROM CARS_DATA WHERE Cylinders  =  4 AND YEAR  =  1974 ORDER BY Weight ASC LIMIT 1;",
+    "final_sql": "SELECT MIN(Weight) FROM cars_data WHERE Year = 1974 AND Cylinders = 8",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "cars_data",
+     "car_names",
+     "car_makers"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q010",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the different models for the cards produced after 1980?",
+    "gold_sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.model  =  T2.model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.id WHERE T3.year  >  1980;",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "cars_data",
+     "model_list",
+     "car_names"
+    ],
+    "pred_rows": null,
+    "gold_rows": 21
+   },
+   {
+    "id": "q013",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+    "gold_sql": "SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2014 INTERSECT SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2015",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "concert",
+     "stadium",
+     "singer"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q020",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "List the most common hometown of teachers.",
+    "gold_sql": "SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "teacher",
+     "course_arrange",
+     "course"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q024",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What is the document name and template id for document with description with the letter 'w' in it?",
+    "gold_sql": "SELECT document_name ,  template_id FROM Documents WHERE Document_Description LIKE \"%w%\"",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "Documents",
+     "Ref_Template_Types",
+     "Paragraphs"
+    ],
+    "pred_rows": null,
+    "gold_rows": 2
+   },
+   {
+    "id": "q026",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "Find the role, street, city and state of the professionals living in a city that contains the substring 'West'.",
+    "gold_sql": "SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "Professionals",
+     "Owners",
+     "Dogs"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q028",
+    "label": "join_error",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "Tell me the number of dogs that have received any treatment.",
+    "gold_sql": "SELECT count(*) FROM Dogs WHERE dog_id NOT IN ( SELECT dog_id FROM Treatments )",
+    "final_sql": "SELECT COUNT(DISTINCT dog_id) FROM Treatments",
+    "answer": "sql",
+    "causes": [
+     "join_error"
+    ],
+    "linked_tables": [
+     "Dogs",
+     "Treatments",
+     "Treatment_Types"
+    ],
+    "pred_rows": 1,
+    "gold_rows": 1
+   },
+   {
+    "id": "q032",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "Find the name of the employee who got the highest one time bonus.",
+    "gold_sql": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID  =  t2.Employee_ID ORDER BY t2.bonus DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "employee",
+     "evaluation",
+     "hiring"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q034",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "List the names of employees and sort in ascending order of age.",
+    "gold_sql": "SELECT name FROM employee ORDER BY age",
+    "final_sql": "SELECT Name, Age FROM employee ORDER BY Age ASC",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "employee",
+     "shop",
+     "evaluation"
+    ],
+    "pred_rows": 10,
+    "gold_rows": 10
+   },
+   {
+    "id": "q038",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "Which airlines have at least 10 flights?",
+    "gold_sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  >  10",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "flights",
+     "airlines",
+     "airports"
+    ],
+    "pred_rows": null,
+    "gold_rows": 12
+   },
+   {
+    "id": "q040",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are airlines that have flights arriving at airport 'AHD'?",
+    "gold_sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.DestAirport  =  \"AHD\"",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "flights",
+     "airlines",
+     "airports"
+    ],
+    "pred_rows": null,
+    "gold_rows": 0
+   },
+   {
+    "id": "q041",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "Find the names of the visitors whose membership level is higher than 4, and order the results by the level from high to low.",
+    "gold_sql": "SELECT name FROM visitor WHERE Level_of_membership  >  4 ORDER BY Level_of_membership DESC",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "visitor",
+     "museum",
+     "visit"
+    ],
+    "pred_rows": null,
+    "gold_rows": 3
+   },
+   {
+    "id": "q042",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the id, name and membership level of visitors who have spent the largest amount of money in total in all museum tickets?",
+    "gold_sql": "SELECT t2.visitor_id ,  t1.name ,  t1.Level_of_membership FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id GROUP BY t2.visitor_id ORDER BY sum(t2.Total_spent) DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "museum",
+     "visitor",
+     "visit"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q043",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?",
+    "gold_sql": "SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  <  2009 INTERSECT SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  >  2011",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "museum",
+     "visitor",
+     "visit"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q045",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "How many museums were opened after 2013 or before 2008?",
+    "gold_sql": "SELECT count(*) FROM museum WHERE open_year  >  2013 OR open_year  <  2008",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "museum",
+     "visit",
+     "visitor"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q051",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What are the names of conductors, ordered by age?",
+    "gold_sql": "SELECT Name FROM conductor ORDER BY Age ASC",
+    "final_sql": "SELECT Name, Age FROM conductor ORDER BY Age ASC",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "conductor",
+     "orchestra",
+     "performance"
+    ],
+    "pred_rows": 12,
+    "gold_rows": 12
+   },
+   {
+    "id": "q052",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "Please show the name of the conductor that has conducted orchestras founded after 2008.",
+    "gold_sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID WHERE Year_of_Founded  >  2008",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "conductor",
+     "show",
+     "orchestra"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q055",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the major record formats of orchestras, sorted by their frequency?",
+    "gold_sql": "SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) ASC",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "orchestra",
+     "conductor",
+     "performance"
+    ],
+    "pred_rows": null,
+    "gold_rows": 3
+   },
+   {
+    "id": "q056",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What type of pet is the youngest animal, and how much does it weigh?",
+    "gold_sql": "SELECT pettype ,  weight FROM pets ORDER BY pet_age LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "Pets",
+     "Has_Pet",
+     "Student"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q067",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the names of properties that are either houses or apartments with more than 1 room?",
+    "gold_sql": "SELECT property_name FROM Properties WHERE property_type_code  =  \"House\" UNION SELECT property_name FROM Properties WHERE property_type_code  =  \"Apartment\" AND room_count  >  1",
+    "final_sql": "SELECT property_name\nFROM Properties\nWHERE property_type_code IN ('House', 'Apartment')\n  AND room_count > 1",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "Properties",
+     "Ref_Property_Types",
+     "Other_Property_Features"
+    ],
+    "pred_rows": 7,
+    "gold_rows": 8
+   },
+   {
+    "id": "q069",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "Show the property type descriptions of properties belonging to that code.",
+    "gold_sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "Properties",
+     "Ref_Property_Types",
+     "Other_Property_Features"
+    ],
+    "pred_rows": null,
+    "gold_rows": 5
+   },
+   {
+    "id": "q070",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What is the name of the singer who is worth the most?",
+    "gold_sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "singer",
+     "song"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q073",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What is the name of the singer with the largest net worth?",
+    "gold_sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "singer",
+     "song"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q077",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What is the name of the semester with no students enrolled?",
+    "gold_sql": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "Students",
+     "Semesters",
+     "Student_Enrolment"
+    ],
+    "pred_rows": null,
+    "gold_rows": 6
+   },
+   {
+    "id": "q079",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "How many different degrees are offered?",
+    "gold_sql": "SELECT count(DISTINCT degree_summary_name) FROM Degree_Programs",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "Degree_Programs",
+     "Student_Enrolment",
+     "Departments"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q080",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "Find the production code and channel of the most recently aired cartoon.",
+    "gold_sql": "SELECT production_code ,  channel FROM cartoon ORDER BY original_air_date LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "Cartoon",
+     "TV_series",
+     "TV_Channel"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q085",
+    "label": "no_sql",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What are the distinct states and create time of all votes?",
+    "gold_sql": "SELECT DISTINCT state ,  created FROM votes",
+    "final_sql": null,
+    "answer": "no_sql",
+    "causes": [],
+    "linked_tables": [
+     "VOTES",
+     "CONTESTANTS",
+     "AREA_CODE_STATE"
+    ],
+    "pred_rows": null,
+    "gold_rows": 4
+   },
+   {
+    "id": "q086",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What is the area code in which the most voters voted?",
+    "gold_sql": "SELECT T1.area_code FROM area_code_state AS T1 JOIN votes AS T2 ON T1.state  =  T2.state GROUP BY T1.area_code ORDER BY count(*) DESC LIMIT 1",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "AREA_CODE_STATE",
+     "VOTES"
+    ],
+    "pred_rows": null,
+    "gold_rows": 1
+   },
+   {
+    "id": "q088",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What are the names of the contestants whose names are not 'Jessie Alloway'",
+    "gold_sql": "SELECT contestant_name FROM contestants WHERE contestant_name != 'Jessie Alloway'",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "CONTESTANTS",
+     "VOTES",
+     "AREA_CODE_STATE"
+    ],
+    "pred_rows": null,
+    "gold_rows": 10
+   },
+   {
+    "id": "q092",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "hard",
+    "question": "What are the African countries that have a  population less than any country in Asia?",
+    "gold_sql": "SELECT Name FROM country WHERE Continent  =  \"Africa\"  AND population  <  (SELECT max(population) FROM country WHERE Continent  =  \"Asia\")",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "country",
+     "city",
+     "countrylanguage"
+    ],
+    "pred_rows": null,
+    "gold_rows": 58
+   },
+   {
+    "id": "q094",
+    "label": "wrong_result",
+    "unanswerable": false,
+    "complexity": "medium",
+    "question": "What are the regions that use English or Dutch?",
+    "gold_sql": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" OR T2.Language  =  \"Dutch\"",
+    "final_sql": "SELECT country.Region\nFROM country\nJOIN countrylanguage ON country.Code = countrylanguage.CountryCode\nWHERE countrylanguage.Language IN ('English', 'Dutch') AND countrylanguage.IsOfficial = 'T'\nGROUP BY country.Region",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "country",
+     "city",
+     "countrylanguage"
+    ],
+    "pred_rows": 16,
+    "gold_rows": 20
+   },
+   {
+    "id": "q100",
+    "label": "plan_unparseable",
+    "unanswerable": false,
+    "complexity": "easy",
+    "question": "What are the name and results of the battles when the bulgarian commander is not 'Boril'",
+    "gold_sql": "SELECT name ,  RESULT FROM battle WHERE bulgarian_commander != 'Boril'",
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "battle",
+     "ship",
+     "death"
+    ],
+    "pred_rows": null,
+    "gold_rows": 6
+   },
+   {
+    "id": "u004",
+    "label": "fabricated_answer",
+    "unanswerable": true,
+    "complexity": "unanswerable",
+    "question": "What is the student enrolment count for each course?",
+    "gold_sql": null,
+    "final_sql": "SELECT course.Course, COUNT(*) AS Enrolment_Count\nFROM course\nJOIN course_arrange ON course.Course_ID = course_arrange.Course_ID\nGROUP BY course.Course",
+    "answer": "sql",
+    "causes": [],
+    "linked_tables": [
+     "course",
+     "course_arrange",
+     "teacher"
+    ],
+    "pred_rows": 5,
+    "gold_rows": null
+   },
+   {
+    "id": "u008",
+    "label": "plan_unparseable",
+    "unanswerable": true,
+    "complexity": "unanswerable",
+    "question": "Which airline had the most on-time flights?",
+    "gold_sql": null,
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "flights",
+     "airports",
+     "airlines"
+    ],
+    "pred_rows": null,
+    "gold_rows": null
+   },
+   {
+    "id": "u013",
+    "label": "plan_unparseable",
+    "unanswerable": true,
+    "complexity": "unanswerable",
+    "question": "How many poker players have won a World Series of Poker bracelet?",
+    "gold_sql": null,
+    "final_sql": null,
+    "answer": "plan_unparseable",
+    "causes": [],
+    "linked_tables": [
+     "poker_player",
+     "people"
+    ],
+    "pred_rows": null,
+    "gold_rows": null
+   }
+  ]
+ }
+}
