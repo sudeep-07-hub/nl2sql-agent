@@ -1,16 +1,21 @@
-"""Stage 3: guarded SQL executor for Spider SQLite DBs.
+"""Guarded SQL executor for SQLite (research benchmarks + product).
 
-Guardrails: read-only connection, SELECT / WITH only, single statement, no
-write/PRAGMA/ATTACH keywords, row cap, wall-clock timeout via progress handler.
+Defence layers:
+  1. validate_sql: first token SELECT/WITH, single statement, forbidden keyword scan
+  2. read-only connection (URI mode=ro) — the DB file is never opened for writing
+  3. PRAGMA query_only=ON + SQLite authorizer allowing read actions only
+  4. row cap (fetchmany max_rows+1) and wall-clock timeout (progress handler)
 """
 
 from __future__ import annotations
 
 import re
+import sqlite3
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
-from .evaldata import connect_ro
+from .evaldata import connect_ro_file, db_path
 
 MAX_ROWS = 5000
 TIMEOUT_S = 5.0
@@ -18,6 +23,14 @@ TIMEOUT_S = 5.0
 _FORBIDDEN = re.compile(
     r"\b(insert|update|delete|drop|alter|create|replace|attach|detach|pragma|"
     r"vacuum|reindex|analyze|begin|commit|rollback|savepoint|release)\b", re.I)
+
+# SQLite authorizer action codes that a read-only query legitimately triggers.
+_READ_ACTIONS = frozenset({
+    sqlite3.SQLITE_SELECT,
+    sqlite3.SQLITE_READ,
+    sqlite3.SQLITE_FUNCTION,
+    sqlite3.SQLITE_RECURSIVE,
+})
 
 
 def _scrub(sql: str) -> str:
@@ -49,6 +62,15 @@ def validate_sql(sql: str) -> tuple[bool, str | None]:
     return True, None
 
 
+def read_only_authorizer(action, arg1, arg2, dbname, source):
+    """Authorizer installed on every guarded connection: reads only.
+
+    Even if validate_sql were bypassed (e.g. a write smuggled inside a CTE),
+    SQLite itself refuses any operation that is not SELECT/READ/FUNCTION/RECURSIVE.
+    """
+    return sqlite3.SQLITE_OK if action in _READ_ACTIONS else sqlite3.SQLITE_DENY
+
+
 @dataclass
 class ExecResult:
     ok: bool
@@ -66,15 +88,35 @@ class GuardedExecutor:
         self.timeout_s = timeout_s
 
     def run(self, db_id: str, sql: str) -> ExecResult:
+        """Research entrypoint: db_id resolves to a Spider database file."""
+        return self.run_path(db_path(db_id), sql)
+
+    def run_path(self, db_file: str | Path, sql: str) -> ExecResult:
+        """Product entrypoint: any SQLite file path, opened read-only."""
         ok, err = validate_sql(sql)
         if not ok:
             return ExecResult(ok=False, error=f"guardrail: {err}")
         t0 = time.perf_counter()
-        con = connect_ro(db_id)
         try:
-            deadline = time.monotonic() + self.timeout_s
-            con.set_progress_handler(
-                lambda: 1 if time.monotonic() > deadline else 0, 1000)
+            con = connect_ro_file(db_file)
+        except sqlite3.Error as e:
+            return ExecResult(ok=False, error=f"{type(e).__name__}: {e}",
+                              elapsed_ms=round((time.perf_counter() - t0) * 1000, 2))
+        try:
+            return self._execute(con, sql, t0)
+        finally:
+            con.close()
+
+    def _execute(self, con: sqlite3.Connection, sql: str, t0: float) -> ExecResult:
+        deadline = time.monotonic() + self.timeout_s
+        con.set_progress_handler(
+            lambda: 1 if time.monotonic() > deadline else 0, 1000)
+        try:
+            con.execute("PRAGMA query_only = ON")
+        except sqlite3.Error:
+            pass  # belt and braces; the connection is already opened mode=ro
+        con.set_authorizer(read_only_authorizer)
+        try:
             cur = con.execute(sql)
             cols = [d[0] for d in cur.description] if cur.description else []
             rows = cur.fetchmany(self.max_rows + 1)
@@ -87,8 +129,6 @@ class GuardedExecutor:
             elapsed = (time.perf_counter() - t0) * 1000
             return ExecResult(ok=False, error=f"{type(e).__name__}: {e}",
                               elapsed_ms=round(elapsed, 2))
-        finally:
-            con.close()
 
 
 def preview_rows(rows: list[tuple], n: int = 3, max_chars: int = 80) -> list[list]:

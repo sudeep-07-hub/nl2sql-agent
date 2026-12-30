@@ -1,14 +1,24 @@
-"""Stage 3: the agent - link -> prompt -> generate -> guarded execute -> repair.
+"""The agent - link -> prompt -> generate -> guarded execute -> repair.
 
 Two policies for the experiment:
   direct : question + linked schema -> SQL
   plan   : question + linked schema -> JSON plan -> SQL
-Each run returns a trace dict (and the batch runner appends it as JSONL).
+
+Research usage (scripts 04/05/06/11) calls `run(item, policy=...)` and gets the
+same trace dict as before. Release 1 adds optional keyword arguments so the
+same engine serves arbitrary user databases and the product UI:
+  catalog, index          inject a catalog (and its BM25 index) instead of the
+                          Spider db_id -> data/catalog lookup
+  conversation_context    previous-turn context appended to the user prompt
+  on_stage                callback(stage, **info) for honest progress events;
+                          an exception raised by it aborts the run (cancel/pause)
+  capture_rows            keep the complete returned rows in the trace
 """
 
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timezone
 
 from .catalog import load_catalog, render_schema
@@ -38,6 +48,20 @@ def _llm_rec(stage: str, r) -> dict:
     }
 
 
+def _json_safe(v):
+    """Make a SQLite value JSON-serialisable (bytes -> str, NaN/Inf -> str)."""
+    if isinstance(v, (bytes, bytearray, memoryview)):
+        return bytes(v).decode("utf-8", errors="replace")
+    if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
+        return str(v)
+    return v
+
+
+def _emit(on_stage, stage: str, **info) -> None:
+    if on_stage is not None:
+        on_stage(stage, **info)
+
+
 class Agent:
     def __init__(self, client: OllamaClient | None = None,
                  executor: GuardedExecutor | None = None,
@@ -59,23 +83,28 @@ class Agent:
             self._idxs[db_id] = build_index(self.catalog(db_id))
         return self._idxs[db_id]
 
-    def link(self, question: str, db_id: str) -> tuple[list[str], dict]:
-        rk = rank_tables(question, self.catalog(db_id), index=self.index(db_id),
+    def link_with(self, question: str, catalog: dict, index=None) -> tuple[list[str], dict]:
+        rk = rank_tables(question, catalog,
+                         index=index if index is not None else build_index(catalog),
                          use_values=True, use_names=True, fk_expansion=True)
         top = rk["ranking"][: self.k_tables]
         return [t for t, _ in top], {t: round(s, 3) for t, s in top}
 
+    def link(self, question: str, db_id: str) -> tuple[list[str], dict]:
+        return self.link_with(question, self.catalog(db_id), self.index(db_id))
+
     # ------------------------------------------------------------------
-    def _chat(self, messages, stage: str, trace: dict, llm_ms: float) -> object:
+    def _chat(self, messages, stage: str, trace: dict) -> object:
         r = self.client.chat(messages)
         trace["llm"].append(_llm_rec(stage, r))
         trace["llm_ms_total"] = round(trace.get("llm_ms_total", 0) + r.latency_ms, 1)
         return r
 
     def _generate_and_execute(self, db_id: str, base_messages: list[dict],
-                              trace: dict) -> None:
+                              trace: dict, *, on_stage=None,
+                              capture_rows: bool = False) -> None:
         """Send the SQL prompt, execute, repair on SQLite errors; fills trace in place."""
-        r = self._chat(base_messages, "sql", trace, 0)
+        r = self._chat(base_messages, "sql", trace)
         if is_cannot_answer(r.text):
             trace["answer"] = "cannot_answer"
             return
@@ -90,6 +119,8 @@ class Agent:
         last_error: str | None = None
 
         for step in range(self.max_repairs + 1):
+            _emit(on_stage, "validating", step=step)
+            _emit(on_stage, "executing", step=step)
             res = self.executor.run(db_id, sql)
             attempts.append({
                 "step": step,
@@ -108,6 +139,9 @@ class Agent:
                 trace["row_count_truncated"] = res.truncated
                 trace["columns"] = res.columns
                 trace["rows_preview"] = preview_rows(res.rows)
+                if capture_rows:
+                    trace["result_rows"] = [[_json_safe(v) for v in row] for row in res.rows]
+                    trace["result_columns"] = list(res.columns)
                 return
             # failed: repair if budget left and the error is new
             if step >= self.max_repairs:
@@ -116,11 +150,12 @@ class Agent:
                 trace["repair_stopped"] = "error repeated"
                 break
             last_error = res.error
+            _emit(on_stage, "repairing", step=step + 1, error=res.error)
             repair_msgs = list(base_messages) + [
                 {"role": "assistant", "content": r.text or ""},
                 {"role": "user", "content": build_repair_user(res.error or "", sql)},
             ]
-            r = self._chat(repair_msgs, f"repair_{step + 1}", trace, 0)
+            r = self._chat(repair_msgs, f"repair_{step + 1}", trace)
             if is_cannot_answer(r.text):
                 trace["answer"] = "cannot_answer"
                 return
@@ -137,11 +172,16 @@ class Agent:
         trace["exec_error"] = attempts[-1]["error"] if attempts else None
 
     # ------------------------------------------------------------------
-    def run(self, item: dict, policy: str = "direct") -> dict:
+    def run(self, item: dict, policy: str = "direct", *,
+            catalog: dict | None = None, index=None,
+            conversation_context: str | None = None,
+            on_stage=None, capture_rows: bool = False) -> dict:
         q = item["question"]
         db_id = item["db_id"]
-        tables, scores = self.link(q, db_id)
-        schema = render_schema(self.catalog(db_id), tables=tables,
+        _emit(on_stage, "retrieving_schema")
+        cat = catalog if catalog is not None else self.catalog(db_id)
+        tables, scores = self.link_with(q, cat, index)
+        schema = render_schema(cat, tables=tables,
                                include_values=True, include_samples=False)
         trace: dict = {
             "id": item["id"], "db_id": db_id, "question": q,
@@ -157,29 +197,39 @@ class Agent:
         if policy == "direct":
             trace["prompt_chars"] = len(SYSTEM_DIRECT) + len(schema) + len(q)
             base = [{"role": "system", "content": SYSTEM_DIRECT},
-                    {"role": "user", "content": build_user_sql(schema, q)}]
-            self._generate_and_execute(db_id, base, trace)
+                    {"role": "user", "content": build_user_sql(
+                        schema, q, conversation_context=conversation_context)}]
+            _emit(on_stage, "generating")
+            self._generate_and_execute(db_id, base, trace, on_stage=on_stage,
+                                       capture_rows=capture_rows)
 
         elif policy == "plan":
+            _emit(on_stage, "planning")
             plan_base = [{"role": "system", "content": SYSTEM_PLAN},
                          {"role": "user", "content": build_user_plan(schema, q)}]
-            rp = self._chat(plan_base, "plan", trace, 0)
+            rp = self._chat(plan_base, "plan", trace)
             plan = extract_json_object(rp.text)
             trace["plan"] = plan
             trace["plan_raw"] = rp.text[:1500]
             if plan is None:
                 trace["answer"] = "plan_unparseable"
+                trace["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 return trace
             if plan.get("answerable") is False:
                 trace["answer"] = "cannot_answer"
                 trace["refusal_reason"] = str(plan.get("reason", ""))[:300]
+                trace["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                 return trace
             plan_text = json.dumps(plan, ensure_ascii=False, separators=(",", ":"))
-            prompt = build_user_sql(schema, q, plan_text=plan_text)
-            trace["prompt_chars"] = len(SYSTEM_DIRECT) + len(schema) + len(q) + len(plan_text)
+            prompt = build_user_sql(schema, q, plan_text=plan_text,
+                                    conversation_context=conversation_context)
+            trace["prompt_chars"] = (len(SYSTEM_DIRECT) + len(schema) + len(q)
+                                     + len(plan_text))
             base = [{"role": "system", "content": SYSTEM_DIRECT},
                     {"role": "user", "content": prompt}]
-            self._generate_and_execute(db_id, base, trace)
+            _emit(on_stage, "generating")
+            self._generate_and_execute(db_id, base, trace, on_stage=on_stage,
+                                       capture_rows=capture_rows)
 
         else:
             raise ValueError(f"unknown policy {policy!r}")

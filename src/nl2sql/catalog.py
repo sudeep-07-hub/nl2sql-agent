@@ -146,48 +146,57 @@ def _fk_list(con: sqlite3.Connection, table: str,
 def build_catalog(db_id: str) -> dict:
     con = connect_ro(db_id)
     try:
-        tables = _table_names(con)
-        pk_by_table: dict[str, list[str]] = {}
-        info_by_table: dict[str, list] = {}
-        for t in tables:
-            info = con.execute(f"PRAGMA table_info({q(t)})").fetchall()
-            info_by_table[t] = info
-            pk_by_table[t] = [r[1] for r in sorted(info, key=lambda r: r[5]) if r[5] > 0]
-
-        out_tables, join_graph = [], []
-        for t in tables:
-            info = info_by_table[t]
-            fks = _fk_list(con, t, pk_by_table)
-            fk_by_col = {f["column"]: f for f in fks}
-            n_rows = con.execute(f"SELECT COUNT(*) FROM {q(t)}").fetchone()[0]
-            cols = []
-            for _cid, name, ctype, notnull, _dflt, pk_ord in info:
-                st = _column_stats(con, t, name, ctype)
-                col = {"name": name, "type": (ctype or "").strip(),
-                       "notnull": bool(notnull), "pk": pk_ord > 0, **st}
-                if name in fk_by_col:
-                    f = fk_by_col[name]
-                    col["fk"] = {"table": f["ref_table"], "column": f["ref_column"]}
-                cols.append(col)
-            try:
-                srows = con.execute(
-                    f"SELECT * FROM {q(t)} LIMIT {SAMPLE_ROWS}").fetchall()
-                samples = [[cell(v) for v in row] for row in srows]
-            except sqlite3.Error:
-                samples = []
-            out_tables.append({
-                "name": t, "row_count": int(n_rows), "columns": cols,
-                "fks": fks, "sample_rows": samples,
-            })
-            for f in fks:
-                join_graph.append({
-                    "left": f"{t}.{f['column']}",
-                    "right": f"{f['ref_table']}.{f['ref_column']}",
-                    "inferred": f["ref_column"] is None,
-                })
-        return {"db_id": db_id, "tables": out_tables, "join_graph": join_graph}
+        return build_catalog_conn(con, db_id)
     finally:
         con.close()
+
+
+def build_catalog_conn(con, db_id: str) -> dict:
+    """Build the catalog from an already-open connection (any SQLite file).
+
+    Does not close `con` and never writes to it. `db_id` is only a label stored
+    in the result and cached by callers.
+    """
+    tables = _table_names(con)
+    pk_by_table: dict[str, list[str]] = {}
+    info_by_table: dict[str, list] = {}
+    for t in tables:
+        info = con.execute(f"PRAGMA table_info({q(t)})").fetchall()
+        info_by_table[t] = info
+        pk_by_table[t] = [r[1] for r in sorted(info, key=lambda r: r[5]) if r[5] > 0]
+
+    out_tables, join_graph = [], []
+    for t in tables:
+        info = info_by_table[t]
+        fks = _fk_list(con, t, pk_by_table)
+        fk_by_col = {f["column"]: f for f in fks}
+        n_rows = con.execute(f"SELECT COUNT(*) FROM {q(t)}").fetchone()[0]
+        cols = []
+        for _cid, name, ctype, notnull, _dflt, pk_ord in info:
+            st = _column_stats(con, t, name, ctype)
+            col = {"name": name, "type": (ctype or "").strip(),
+                   "notnull": bool(notnull), "pk": pk_ord > 0, **st}
+            if name in fk_by_col:
+                f = fk_by_col[name]
+                col["fk"] = {"table": f["ref_table"], "column": f["ref_column"]}
+            cols.append(col)
+        try:
+            srows = con.execute(
+                f"SELECT * FROM {q(t)} LIMIT {SAMPLE_ROWS}").fetchall()
+            samples = [[cell(v) for v in row] for row in srows]
+        except sqlite3.Error:
+            samples = []
+        out_tables.append({
+            "name": t, "row_count": int(n_rows), "columns": cols,
+            "fks": fks, "sample_rows": samples,
+        })
+        for f in fks:
+            join_graph.append({
+                "left": f"{t}.{f['column']}",
+                "right": f"{f['ref_table']}.{f['ref_column']}",
+                "inferred": f["ref_column"] is None,
+            })
+    return {"db_id": db_id, "tables": out_tables, "join_graph": join_graph}
 
 
 def catalog_path(db_id: str) -> Path:

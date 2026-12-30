@@ -45,8 +45,16 @@ SYSTEM_REPAIR = (
 )
 
 
-def build_user_sql(schema: str, question: str, plan_text: str | None = None) -> str:
-    parts = [f"### Database schema (SQLite)\n{schema}", f"### Question\n{question}"]
+def build_user_sql(schema: str, question: str, plan_text: str | None = None,
+                   conversation_context: str | None = None) -> str:
+    parts = [f"### Database schema (SQLite)\n{schema}"]
+    if conversation_context:
+        parts.append(
+            "### Conversation context (previous turns)\n"
+            "If the new question refers to earlier results (\"those\", \"that\", "
+            "\"only the ones\"), treat it as a follow-up to the last query below and "
+            "adapt its SQL; otherwise ignore this block.\n\n" + conversation_context)
+    parts.append(f"### Question\n{question}")
     if plan_text:
         parts.append(f"### Query plan (JSON)\n{plan_text}")
     parts.append("### SQL")
