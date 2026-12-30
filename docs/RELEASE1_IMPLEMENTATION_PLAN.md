@@ -125,6 +125,47 @@ regression, limitations, startup, git log).
 
 ## Verification log (filled as milestones land)
 
-- M0: audit done; no code changed; commit `docs: release-1 architecture + implementation plan`.
-- M1: see commit "engine: path-based catalog/executor, authorizer, agent hooks"; regression rerun output pasted in final report.
-- M2–M6: appended in final report section of the chat.
+- **M0** audit + docs. `docs/RELEASE1_ARCHITECTURE.md`, `docs/RELEASE1_IMPLEMENTATION_PLAN.md`;
+  audit found Stage 3 implemented (agent/executor/prompts + 368 benchmark traces) and listed the
+  Spider-specific assumptions to generalise. Commit `b2e3d20`.
+- **M1** engine extensions (additive). Probe output: catalog builder byte-identical for
+  `concert_singer`; authorizer blocks INSERT/UPDATE/DELETE/CREATE/PRAGMA on a raw read-only
+  connection; `run_path` row cap (2 of 5, truncated) and timeout (`interrupted`) verified;
+  `SELECT 1; DROP` / `WITH … DELETE` blocked by `validate_sql`. Regression: re-ran
+  `scripts/06_evaluate.py --policy direct --policy plan` → `results/stage4_eval.json`
+  **byte-identical** to the pre-change file (direct 83.0%, plan 64.0%, refusal 93.3% / 80.0%);
+  `scripts/11_demo.py --id q011` still answers from cache. Commit `2e5b0ac`.
+- **M2–M3** product backend + API. `pytest` → 80 passed, 1 warning (Starlette httpx
+  deprecation notice only). Live checks against the running server: `/api/health` ok,
+  `/api/model/status` `ollama_reachable:true, model_available:true`, `/` served the built
+  frontend (title "NL2SQL — Local AI Database Analyst"), connect on
+  `examples/sample_company.db` → `connected:true, read_only:true`, 3 tables / 16 cols / 20
+  rows, `GET /api/database/schema` listed departments(3), employees(7), orders(6) columns.
+- **M4** frontend. `npm run build` → `tsc --noEmit` clean, vite 6.4.6 built
+  `dist/index.html` + `assets/index-*.js` (175 kB, 56 kB gzip) + CSS (12 kB). Browser checks:
+  UI at 1440×900 shows sidebar (model pill `qwen3:4b ready`, DB card with Read-only badge,
+  table explorer, recent queries), workspace, composer. Typed a question in the real UI,
+  clicked Ask: card showed `Completed`, table `Engineering | 328000`, SQL panel
+  `SELECT departments.name, SUM(employees.salary) … LIMIT 1`, actions (Copy SQL / Copy result /
+  Export CSV / Execution details). A narrow 750 px viewport switched to the stacked responsive
+  layout as designed.
+- **M5** live model through the API: `POST /api/query` "How many employees are there?" with real
+  Ollama `qwen3:4b` → polled `running/generating` → `completed` in 60.1 s, 335 completion
+  tokens, SQL `SELECT COUNT(*) FROM employees`, answer `COUNT(*): 8`, linked tables
+  `employees, departments, orders`. Follow-up/repair/no_sql/cancel paths are covered by the
+  scripted-LLM tests (`tests/test_query_service.py`, `tests/test_agent_prompts.py`).
+- **M6** docs + final audit. README Release 1 section, `docs/USER_GUIDE.md`,
+  `docs/SECURITY.md`, `docs/API.md`; acceptance checklist walked below.
+
+### Release 1 acceptance checklist (see final report in chat for the full list)
+
+Core: launches (run_app.sh) ✓ · frontend↔backend ✓ (same-origin + Vite proxy) · connect ✓ ·
+validation ✓ · catalog ✓ · linker integrated ✓ · NL questions ✓ · LLM adapter ✓ (real Ollama) ·
+schema-context SQL ✓ · validation ✓ · read-only execution ✓ · repair ✓ (tests) ·
+unanswerable state ✓ · accurate results ✓ · SQL inspect/copy ✓ · follow-up context ✓ ·
+history ✓ · traces ✓ · CSV export ✓ (UI, client-side from returned rows).
+Security: source DB never opened for writes ✓ (mode=ro + query_only + authorizer + tests) ·
+writes blocked at DB level ✓ · no arbitrary SQL execution endpoint ✓ · timeout ✓ · row limits ✓ ·
+local API protections ✓ (loopback, origin, CSRF header) · results not persisted by default ✓.
+Quality: 80 tests pass ✓ · research regression byte-identical ✓ · CLI scripts unchanged ✓ ·
+docs complete ✓ · no mock in the app ✓ (fake LLM exists only in tests).

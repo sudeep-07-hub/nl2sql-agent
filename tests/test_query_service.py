@@ -79,6 +79,8 @@ def test_failed_sql_after_repairs(settings, sample_db):
     assert "could not be executed" in final["answer"]["summary"]
     assert len(fake.calls) == 3
     assert final["meta"]["repair_stopped"] is None
+    assert final["sql"]["attempts"][0]["error_type"] == "missing_column"
+    assert final["meta"]["last_error_type"] == "missing_column"
 
 
 def test_repeated_error_stops_repairs_early(settings, sample_db):

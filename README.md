@@ -1,13 +1,43 @@
 # nl2sql-agent
 
-An eval-gated text-to-SQL agent over SQLite, measured on Spider 1.0 dev with a
-local model only (Ollama `qwen3:4b`, no API).
+Two layers on one engine, local only (Ollama `qwen3:4b`, no cloud API):
 
-The deliverable is a score and a failure analysis, not a demo: frozen eval set →
-schema catalog → schema linker → guarded execution with repair → result-set
-evaluator → 368 traced runs.
+- **Release 1 product — NL2SQL: Local AI Database Analyst.** A FastAPI + React app
+  that connects a SQLite file from your own machine read-only, answers questions
+  in plain English, shows the SQL that ran and the real rows, keeps conversation
+  context for follow-ups, and exposes execution traces. Start with `./scripts/run_app.sh`.
+- **Research engine (Stages 0–5).** An eval-gated text-to-SQL agent measured on
+  Spider 1.0 dev: frozen eval set → schema catalog → schema linker → guarded
+  execution with repair → result-set evaluator → 368 traced runs. Its numbers are
+  below and are unchanged by Release 1.
 
-## Headline results
+## Release 1 — Local AI Database Analyst
+
+    pip install -r requirements-app.txt        # fastapi, uvicorn, pydantic (+ pytest, httpx)
+    ollama serve & ollama pull qwen3:4b        # local model
+    python3 examples/make_sample_db.py         # optional demo database
+    ./scripts/run_app.sh                       # builds the frontend if needed → http://127.0.0.1:8765
+
+What it does: connect a local SQLite file read-only (allowed-roots path policy,
+SQLite header check, content fingerprint for the catalog cache) → schema catalog →
+BM25 + FK schema linker → local qwen3:4b writes SQL → guarded executor (read-only
+URI, SELECT/WITH only, SQLite authorizer + `query_only`, row cap, timeout, ≤2
+repairs) → deterministic answer summary + result table + syntax-highlighted SQL +
+attempts/error classes + timings → trace file and question history under
+`data/app/`. Follow-ups carry the previous SQL/columns as prompt context; the LLM
+never executes SQL. Cancellation, honest stage progress, CSV export, copy SQL and
+row limits are in the UI.
+
+Docs: [User guide](docs/USER_GUIDE.md) · [Security](docs/SECURITY.md) ·
+[API](docs/API.md) · [Architecture](docs/RELEASE1_ARCHITECTURE.md) ·
+[Implementation plan + verification log](docs/RELEASE1_IMPLEMENTATION_PLAN.md)
+
+Tests: `python3 -m pytest` → 80 tests (unit, integration with a scripted fake
+LLM, API guards, acceptance journey, research regression). Two live checks were
+run against real Ollama `qwen3:4b` through the API and the browser UI (see the
+verification log).
+
+## Headline results (research engine — unchanged)
 
 Frozen eval set: 100 answerable dev questions (20 DBs, 39 easy / 41 medium /
 20 hard by a structural complexity proxy) + 15 hand-written unanswerable
@@ -168,8 +198,21 @@ logic re-runs it; `python3 scripts/11_demo.py` runs one question end to end
     src/nl2sql/evaluator.py   result-set EX, refusal scoring, failure labels
     scripts/00..06            stage pipeline (eval set, smoke, catalog, linker eval, agent, evaluate)
     scripts/07..11            diagnostics, stage-5 report, demo
+    scripts/run_app.sh        Release 1 launcher: build frontend if needed, serve app + API on 127.0.0.1:8765
     data/eval/eval_set.json   frozen eval set (committed)
     results/                  stage reports + traces (committed; the evidence)
+
+    Release 1 additions:
+
+    src/nl2sql/app/           settings, db_manager (path policy, read-only), catalog_store (fingerprint cache),
+                              sessions (follow-up context), formatter (deterministic summary),
+                              traces (data/app), error_class, query_service (job + stages + cancel)
+    src/nl2sql/api/app.py     FastAPI app: routes, CSRF/origin/loopback guards, static frontend mount
+    frontend/                 React 18 + TypeScript + Vite 6, plain CSS (dark/light), lucide-react icons
+    tests/                    pytest: connection, security, agent/prompts, query service, API, acceptance, regression
+    examples/                 make_sample_db.py + sample_company.db (demo data)
+    docs/                     USER_GUIDE, SECURITY, API, RELEASE1_ARCHITECTURE, RELEASE1_IMPLEMENTATION_PLAN
+    data/app/                 runtime app state (gitignored): catalogs, traces, history.jsonl
 
 ## Limitations (read these before quoting the numbers)
 

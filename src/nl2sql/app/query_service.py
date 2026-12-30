@@ -24,6 +24,7 @@ from ..executor import GuardedExecutor
 from ..linker import build_index
 from ..llm import OllamaClient
 from .db_manager import ConnectedDb, ConnectionManager
+from .error_class import classify_sql_error
 from .formatter import format_answer
 from .sessions import ConversationStore, Turn
 from .settings import Settings
@@ -179,12 +180,16 @@ class QueryService:
             rec.status = rec.stage = "failed"
             rec.finished_utc = utc_now()
             rec.error = f"{type(e).__name__}: {e}"[:500]
+            err_summary = ("The query failed inside the backend. Detailed errors stay in the server log and the trace file.")
+            if "Ollama" in rec.error:
+                err_summary = ("The local model server (Ollama) is not reachable or returned an error. "
+                               "Check that Ollama is running and the configured model is pulled, then try again.")
             rec.payload = {
                 "query_id": rec.id, "conversation_id": rec.conversation_id,
                 "status": "failed", "stage": "failed", "question": rec.question,
                 "answer": {"kind": "message", "columns": [], "rows": [],
                            "row_count": 0, "truncated": False,
-                           "summary": "The query failed inside the backend. Detailed errors stay in the server log and the trace file."},
+                           "summary": err_summary},
                 "sql": None,
                 "meta": {"policy": rec.policy, "model": rec.model,
                          "database": {"name": rec.db.name, "db_id": rec.db.db_id},
@@ -216,6 +221,9 @@ class QueryService:
         status = {"sql": "completed", "cannot_answer": "cannot_answer"}.get(answer, "failed")
         llm = trace.get("llm") or []
         row_count = int(trace.get("row_count") or 0) if answer == "sql" else 0
+        attempts = [dict(a, error_type=classify_sql_error(a.get("error")))
+                    for a in (trace.get("attempts") or [])]
+        last_error_type = attempts[-1]["error_type"] if attempts else "none"
         return {
             "query_id": rec.id,
             "conversation_id": rec.conversation_id,
@@ -232,7 +240,7 @@ class QueryService:
             },
             "sql": {
                 "final": trace.get("final_sql"),
-                "attempts": trace.get("attempts") or [],
+                "attempts": attempts,
                 "validation": ("ok" if answer == "sql"
                                else "refused" if answer == "cannot_answer"
                                else "not_executed"),
@@ -246,6 +254,7 @@ class QueryService:
                 "schema_chars": trace.get("schema_chars"),
                 "prompt_chars": trace.get("prompt_chars"),
                 "repair_stopped": trace.get("repair_stopped"),
+                "last_error_type": last_error_type,
                 "llm_calls": len(llm),
                 "prompt_tokens": sum(int(c.get("prompt_tokens") or 0) for c in llm),
                 "completion_tokens": sum(int(c.get("completion_tokens") or 0) for c in llm),
