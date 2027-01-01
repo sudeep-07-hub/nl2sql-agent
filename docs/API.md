@@ -16,13 +16,29 @@ Interactive docs: `/api/docs` (Swagger UI), `/api/openapi.json`.
       {"detail": {"code": "no_database", "message": "Connect a SQLite database first."}}
 
   Codes used: `invalid_request` (422), `path_not_allowed` (403), `database_not_found`
-  (404), `not_sqlite` (422), `no_database` (409), `query_not_found` (404),
-  `forbidden_origin` / `forbidden_client` (403), `missing_request_header` (400),
-  `query_failed` (in a job payload).
+  (404), `not_sqlite` (422), `policy_invalid` (422 — a configured access policy is
+  malformed, unreadable (fail closed) or references objects missing from the
+  database; the error message is generic), `catalog_unstable` (503 — the database
+  kept changing while its catalog was being built; nothing was cached or
+  activated and any previous connection remains active), `no_database` (409),
+  `query_not_found` (404), `forbidden_origin` / `forbidden_client` (403),
+  `missing_request_header` (400), `query_failed` (in a job payload).
 
 - **Long-running queries are jobs**: `POST /api/query` returns `202` with a
   `query_id`; the client polls `GET /api/query/{query_id}` every ~600 ms until
-  `status` is terminal (`completed | cannot_answer | failed | cancelled`).
+  `status` is terminal (`completed | cannot_answer | failed | cancelled |
+  security_rejection`).
+
+- **Release 1.1 M1 payload notes**: `database.access` is
+  `{mode: "unrestricted"|"restricted", source: "default"|"file"|"config",
+  tables_allowed?, column_restricted?}`; `summary.views` counts catalogued
+  views; `tables`/`schema` entries carry `type: "table"|"view"` (views have
+  `row_count: null`); in restricted mode every table/view `row_count` is `null`
+  and `summary.rows` is `null` (unknown — never a fabricated 0; schema rendering
+  shows `rows unknown`); `meta` adds `access`, `link_fallback` (null or
+  `{mode:"fallback", reason, tables}`) and `security_rejection` (null or
+  `{reason, source}`); `meta.answer_type` adds `security_rejection` and
+  `no_schema_objects`; `sql.validation` is `refused` for security rejections.
 
 ## Endpoints
 
@@ -35,7 +51,7 @@ Interactive docs: `/api/docs` (Swagger UI), `/api/openapi.json`.
 | GET | `/api/database/status` | `{connected, database?, catalog?}` |
 | POST | `/api/database/disconnect` | drop the active connection |
 | GET | `/api/database/schema` | sanitised schema (no sample rows / value dicts) |
-| GET | `/api/database/tables` | `{tables:[{name,row_count,column_count}]}` |
+| GET | `/api/database/tables` | `{tables:[{name,type,row_count,column_count}]}` (views and restricted-mode tables: `row_count:null` = unknown, never 0) |
 | POST | `/api/query` | submit a question → `202 {query_id, conversation_id, status, stage}` |
 | GET | `/api/query/{query_id}` | live state or terminal payload |
 | POST | `/api/query/{query_id}/cancel` | request cancellation at the next stage boundary |
@@ -81,7 +97,7 @@ Interactive docs: `/api/docs` (Swagger UI), `/api/openapi.json`.
 
     {
       "query_id": "q-…", "conversation_id": "c-…",
-      "status": "completed" | "cannot_answer" | "failed" | "cancelled",
+      "status": "completed" | "cannot_answer" | "failed" | "cancelled" | "security_rejection",
       "stage": "completed" | …, "question": "…",
       "answer": {
         "kind": "table" | "scalar" | "message",
@@ -99,9 +115,12 @@ Interactive docs: `/api/docs` (Swagger UI), `/api/openapi.json`.
       },
       "meta": {
         "policy":"direct", "model":"qwen3:4b", "database":{"name":"shop.db","db_id":"…"},
-        "answer_type":"sql"|"cannot_answer"|"no_sql"|"sql_failed"|…,
+        "access":{"mode":"unrestricted","source":"default"},
+        "answer_type":"sql"|"cannot_answer"|"no_sql"|"sql_failed"|"security_rejection"|"no_schema_objects"|…,
         "linked_tables":["employees","departments"],
         "link_scores":{"employees":6.448},
+        "link_fallback":null,
+        "security_rejection":null,
         "schema_chars":1181, "prompt_chars":…,
         "repair_stopped": null, "last_error_type":"none",
         "llm_calls":1, "prompt_tokens":608, "completion_tokens":335, "cached_calls":0,

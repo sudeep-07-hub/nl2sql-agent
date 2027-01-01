@@ -30,7 +30,7 @@ from .sessions import ConversationStore, Turn
 from .settings import Settings
 from .traces import TraceStore, utc_now
 
-TERMINAL = ("completed", "cannot_answer", "failed", "cancelled")
+TERMINAL = ("completed", "cannot_answer", "failed", "cancelled", "security_rejection")
 
 
 class QueryCancelled(Exception):
@@ -87,12 +87,13 @@ class QueryService:
 
     # ------------------------------------------------------------------
     def _get_index(self, db: ConnectedDb):
-        idx = self._indexes.get(db.fingerprint)
+        key = (db.fingerprint, db.policy.key)
+        idx = self._indexes.get(key)
         if idx is None:
             idx = build_index(db.catalog)
             if len(self._indexes) >= 32:
                 self._indexes.pop(next(iter(self._indexes)))
-            self._indexes[db.fingerprint] = idx
+            self._indexes[key] = idx
         return idx
 
     def _prune_records(self) -> None:
@@ -144,24 +145,28 @@ class QueryService:
             agent = Agent(
                 client=self.client,
                 executor=PathExecutor(rec.db.path, max_rows=self.settings.max_rows,
-                                      timeout_s=self.settings.timeout_s),
+                                      timeout_s=self.settings.timeout_s,
+                                      access_policy=rec.db.policy),
                 k_tables=self.settings.k_tables, max_repairs=self.settings.max_repairs)
             item = {"id": rec.id, "db_id": rec.db.db_id, "question": rec.question,
                     "complexity": None, "unanswerable": False}
             trace = agent.run(item, policy=rec.policy, catalog=rec.db.catalog,
                               index=self._get_index(rec.db),
                               conversation_context=ctx, on_stage=on_stage,
-                              capture_rows=True)
+                              capture_rows=True, link_fallback=True,
+                              untrusted_guard=True)
             if rec.cancel.is_set():
                 raise QueryCancelled()
             elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
             payload = self._build_payload(rec, trace, elapsed_ms)
-            rec.payload = payload
-            rec.status = payload["status"]
-            rec.stage = payload["status"]
             rec.finished_utc = utc_now()
-            self._persist(rec, trace)
-            self._record_turn(rec, trace)
+            # Write trace/history first and publish the payload last, so a poller
+            # that observes the terminal payload can rely on persistence having
+            # happened (removes the old publish-before-persist race).
+            self._persist(rec, trace, payload)
+            self._record_turn(rec, trace, payload)
+            rec.payload = payload
+            rec.status = rec.stage = payload["status"]
         except QueryCancelled:
             elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
             rec.status = rec.stage = "cancelled"
@@ -218,7 +223,9 @@ class QueryService:
         cols = trace.get("result_columns") or trace.get("columns") or []
         truncated = bool(trace.get("row_count_truncated")) if answer == "sql" else False
         fmt = format_answer(answer, trace, rows, cols, truncated)
-        status = {"sql": "completed", "cannot_answer": "cannot_answer"}.get(answer, "failed")
+        status = {"sql": "completed", "cannot_answer": "cannot_answer",
+                  "security_rejection": "security_rejection",
+                  "no_schema_objects": "cannot_answer"}.get(answer, "failed")
         llm = trace.get("llm") or []
         row_count = int(trace.get("row_count") or 0) if answer == "sql" else 0
         attempts = [dict(a, error_type=classify_sql_error(a.get("error")))
@@ -242,15 +249,18 @@ class QueryService:
                 "final": trace.get("final_sql"),
                 "attempts": attempts,
                 "validation": ("ok" if answer == "sql"
-                               else "refused" if answer == "cannot_answer"
+                               else "refused" if answer in ("cannot_answer", "security_rejection")
                                else "not_executed"),
             },
             "meta": {
                 "policy": rec.policy, "model": rec.model,
                 "database": {"name": rec.db.name, "db_id": rec.db.db_id},
+                "access": rec.db.access or rec.db.policy.summary(),
                 "answer_type": answer,
                 "linked_tables": trace.get("linked_tables") or [],
                 "link_scores": trace.get("link_scores") or {},
+                "link_fallback": trace.get("link_fallback"),
+                "security_rejection": trace.get("security_rejection"),
                 "schema_chars": trace.get("schema_chars"),
                 "prompt_chars": trace.get("prompt_chars"),
                 "repair_stopped": trace.get("repair_stopped"),
@@ -269,7 +279,7 @@ class QueryService:
             "error": None,
         }
 
-    def _persist(self, rec: QueryRecord, trace: dict) -> None:
+    def _persist(self, rec: QueryRecord, trace: dict, payload: dict | None = None) -> None:
         # full rows never hit the disk by default
         for_disk = {k: v for k, v in trace.items()
                     if k not in ("result_rows", "rows_preview")}
@@ -282,22 +292,22 @@ class QueryService:
         if self.settings.persist_result_rows:
             for_disk["result_rows"] = trace.get("result_rows") or []
         self.trace_store.write_trace(rec.id, for_disk)
-        p = rec.payload or {}
+        p = payload if payload is not None else (rec.payload or {})
         self.trace_store.append_history({
             "query_id": rec.id, "conversation_id": rec.conversation_id,
             "timestamp": rec.created_utc, "database": rec.db.name,
             "db_id": rec.db.db_id, "question": rec.question,
-            "status": rec.status, "answer_type": trace.get("answer"),
+            "status": p.get("status", rec.status), "answer_type": trace.get("answer"),
             "elapsed_ms": (p.get("meta") or {}).get("elapsed_ms"),
             "row_count": (p.get("answer") or {}).get("row_count"),
         })
 
-    def _record_turn(self, rec: QueryRecord, trace: dict) -> None:
-        p = rec.payload or {}
+    def _record_turn(self, rec: QueryRecord, trace: dict, payload: dict | None = None) -> None:
+        p = payload if payload is not None else (rec.payload or {})
         self.sessions.record(rec.conversation_id, Turn(
             question=rec.question,
             answer=trace.get("answer") or "error",
-            sql=trace.get("final_sql") if rec.status == "completed" else None,
+            sql=trace.get("final_sql") if p.get("status") == "completed" else None,
             columns=list((p.get("answer") or {}).get("columns") or []),
             row_count=(p.get("answer") or {}).get("row_count"),
             created_utc=rec.finished_utc or utc_now()))

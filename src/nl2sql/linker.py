@@ -19,7 +19,7 @@ import re
 from collections import Counter, defaultdict
 from typing import Any
 
-from .catalog import _STOP, find_value_mentions, normalise
+from .catalog import _STOP, find_value_mentions, normalise, render_schema
 
 # weights
 W_VALUE = 2.0
@@ -146,6 +146,59 @@ def rank_tables(question: str, catalog: dict, *, index: BM25Index | None = None,
 
     ranking = sorted(sc.items(), key=lambda x: (-x[1], x[0]))
     return {"ranking": ranking, "signals": signals, "query_tokens": q_tokens}
+
+
+FALLBACK_SCHEMA_BUDGET = 6000
+
+
+def fallback_tables(catalog: dict, k: int = 3,
+                    max_chars: int = FALLBACK_SCHEMA_BUDGET) -> list[str]:
+    """Deterministic candidate set used ONLY when lexical linking found nothing.
+
+    Ordering: FK degree (how connected the object is), then row count (known
+    counts descending; unknown counts — e.g. restricted catalogs where row_count
+    is None — last, never treated as a real count), then base tables before
+    views, then name. At most `k` objects. The character budget is a HARD limit on
+    the rendered schema (include_values=True, include_samples=False): a candidate
+    whose inclusion would exceed `max_chars` is skipped (the next candidate may
+    still be small enough); the schema is never truncated or malformed to fit. If
+    no candidate fits the budget, [] is returned and the caller reports a
+    controlled no-schema outcome. No relevance is invented: callers record that
+    fallback was used.
+    """
+    tabs = {t["name"]: t for t in catalog.get("tables") or []}
+    if not tabs:
+        return []
+    degree: Counter = Counter()
+    for e in catalog.get("join_graph") or []:
+        lt, rt = e["left"].split(".")[0], e["right"].split(".")[0]
+        if lt in tabs and rt in tabs and lt != rt:
+            degree[lt] += 1
+            degree[rt] += 1
+    def _count_key(t: dict) -> tuple[int, int]:
+        rc = t.get("row_count")
+        # Known counts first (largest first); unknown counts (None) share one
+        # deterministic group after them and are never compared as numbers.
+        return (0, -int(rc)) if rc is not None else (1, 0)
+
+    ordered = sorted(tabs.values(), key=lambda t: (
+        -degree.get(t["name"], 0),
+        *_count_key(t),
+        1 if t.get("type") == "view" else 0,
+        t["name"],
+    ))
+    selected: list[str] = []
+    for t in ordered:
+        if len(selected) >= k:
+            break
+        trial = selected + [t["name"]]
+        rendered = render_schema(catalog, tables=trial, include_values=True,
+                                 include_samples=False)
+        if len(rendered) <= max_chars:
+            selected = trial
+        # else: this candidate does not fit the hard budget -> skip it (a later,
+        # smaller candidate may still fit); never emit an oversized schema.
+    return selected
 
 
 # --- gold tables from the gold SQL -------------------------------------------

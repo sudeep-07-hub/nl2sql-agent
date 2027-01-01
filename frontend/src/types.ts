@@ -6,14 +6,23 @@ export type QueryStatus =
   | 'completed'
   | 'cannot_answer'
   | 'failed'
-  | 'cancelled';
+  | 'cancelled'
+  | 'security_rejection';
 
-export const TERMINAL: QueryStatus[] = ['completed', 'cannot_answer', 'failed', 'cancelled'];
+export const TERMINAL: QueryStatus[] = ['completed', 'cannot_answer', 'failed', 'cancelled', 'security_rejection'];
+
+export interface DbAccessInfo {
+  mode: string;
+  source: string;
+  tables_allowed?: number;
+  column_restricted?: boolean;
+}
 
 export interface DbSummary {
   tables: number;
+  views?: number;
   columns: number;
-  rows: number;
+  rows: number | null;   // null = unknown (restricted catalogs / view-only); never a fabricated 0
   join_edges: number;
   columns_with_values?: number;
   date_columns?: number;
@@ -29,6 +38,7 @@ export interface DatabaseInfo {
   read_only: boolean;
   connected_utc: string;
   summary: DbSummary;
+  access?: DbAccessInfo;
 }
 
 export interface DbStatus {
@@ -48,7 +58,8 @@ export interface ColumnInfo {
 
 export interface SchemaTable {
   name: string;
-  row_count: number;
+  type?: string;
+  row_count: number | null;
   columns: ColumnInfo[];
 }
 
@@ -83,9 +94,12 @@ export interface QueryMeta {
   policy?: string;
   model?: string;
   database?: { name: string; db_id: string };
+  access?: DbAccessInfo;
   answer_type?: string;
   linked_tables?: string[];
   link_scores?: Record<string, number>;
+  link_fallback?: unknown;
+  security_rejection?: unknown;
   schema_chars?: number | null;
   prompt_chars?: number | null;
   repair_stopped?: string | null;

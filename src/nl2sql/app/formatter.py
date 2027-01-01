@@ -65,5 +65,16 @@ def format_answer(answer: str | None, trace: dict, rows: list[list] | None,
             "The generated SQL could not be executed, even after the repair attempts. "
             "See the SQL attempts below for the SQLite error.")}
 
+    if answer == "security_rejection":
+        return {"kind": "message", "summary": (
+            "The local model proposed a statement that this application blocks "
+            "(a write, schema change, or data outside the access policy). It was "
+            "rejected before execution and was not sent back to the model for repair.")}
+
+    if answer == "no_schema_objects":
+        return {"kind": "message", "summary": (
+            "This database has no accessible tables or views for this question "
+            "(the database is empty, or the access policy allows none).")}
+
     return {"kind": "message",
             "summary": f"The query did not complete (status: {answer or 'unknown'})."}

@@ -63,10 +63,26 @@ class Settings:
     frontend_dist: Path = field(default_factory=lambda: ROOT / "frontend" / "dist")
     # Full result rows are shown in the UI but not written to disk by default.
     persist_result_rows: bool = False
+    # Access control (Release 1.1): per-database policy files live in policy_dir
+    # (default <app_data>/policies). access_mode is the default for databases
+    # that have no policy file: "unrestricted" (legacy compatibility) or
+    # "restricted" (deny everything until a policy file allows objects).
+    policy_dir: Path | None = field(
+        default_factory=lambda: (Path(os.environ["NL2SQL_POLICY_DIR"])
+                                 if os.environ.get("NL2SQL_POLICY_DIR") else None))
+    access_mode: str = field(
+        default_factory=lambda: os.environ.get("NL2SQL_ACCESS_MODE", "unrestricted"))
 
     def __post_init__(self) -> None:
         self.app_data_dir = Path(self.app_data_dir).expanduser().resolve()
         self.db_roots = [Path(p).expanduser().resolve() for p in self.db_roots]
+        self.policy_dir = (Path(self.policy_dir).expanduser().resolve()
+                           if self.policy_dir is not None
+                           else self.app_data_dir / "policies")
+        self.access_mode = (self.access_mode or "unrestricted").strip().lower()
+        if self.access_mode not in ("unrestricted", "restricted"):
+            raise ValueError(
+                "NL2SQL_ACCESS_MODE must be 'unrestricted' or 'restricted'")
 
 
 def load_settings() -> Settings:

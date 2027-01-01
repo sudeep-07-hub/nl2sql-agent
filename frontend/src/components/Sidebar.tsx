@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  Database, Loader2, Moon, Plus, Sun, Table2, Trash2, Unplug,
+  AlertTriangle, Database, Loader2, Lock, Moon, Plus, Sun, Table2, Trash2, Unlock, Unplug,
 } from 'lucide-react';
-import type { DbStatus, HistoryItem, ModelStatus, SchemaResponse } from '../types';
-import { shortTime } from '../utils';
+import type { DbAccessInfo, DbStatus, HistoryItem, ModelStatus, SchemaResponse } from '../types';
+import { accessModeView, formatRowCount, shortTime } from '../utils';
 
 export function ModelPill({ model }: { model: ModelStatus | null }) {
   if (!model) return <span className="pill"><span className="dot" /> Checking model…</span>;
@@ -25,6 +25,21 @@ export function ModelPill({ model }: { model: ModelStatus | null }) {
     <span className="pill ok" title={`${model.configured_model} @ ${model.url}`}>
       <span className="dot" /> {model.configured_model} ready
     </span>
+  );
+}
+
+/** Persistent access-mode indicator (read-only execution vs table/column allow-list). */
+export function AccessModeNote({ access }: { access?: DbAccessInfo | null }) {
+  const view = accessModeView(access);
+  const Icon = view.mode === 'restricted' ? Lock : view.mode === 'unrestricted' ? Unlock : AlertTriangle;
+  return (
+    <div className={`access-mode ${view.mode}`} role="status" aria-live="polite" data-access-mode={view.mode}>
+      <div className="access-title">
+        <Icon size={12} aria-hidden="true" />
+        <span>{view.label}</span>
+      </div>
+      <div className="access-detail">{view.detail}</div>
+    </div>
   );
 }
 
@@ -77,10 +92,11 @@ export function Sidebar(props: SidebarProps) {
               <div className="path" title={database.path}>{database.path}</div>
               <div className="row">
                 <span className="meta">
-                  {database.summary.tables} tables · {database.summary.columns} cols · {database.summary.rows} rows
+                  {database.summary.tables} tables · {database.summary.columns} cols · {formatRowCount(database.summary.rows)}
                 </span>
                 <span className="pill ok">Read-only</span>
               </div>
+              <AccessModeNote access={database.access} />
               <div>
                 <button className="btn small" onClick={props.onDisconnect}>
                   <Unplug size={13} /> Disconnect
@@ -128,7 +144,7 @@ export function Sidebar(props: SidebarProps) {
                       <Table2 size={12} style={{ verticalAlign: '-1px', marginRight: 5 }} />
                       {t.name}
                     </span>
-                    <span className="tag">{t.row_count} rows</span>
+                    <span className="tag">{t.type === 'view' ? 'view' : formatRowCount(t.row_count)}</span>
                   </summary>
                   <div className="tbl-cols">
                     {t.columns.map((c) => (

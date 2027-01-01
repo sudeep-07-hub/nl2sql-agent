@@ -118,6 +118,8 @@ deleting history. If a reference is genuinely ambiguous the model answers
 | `NL2SQL_QUERY_TIMEOUT_S` | `10` | per-query SQLite timeout |
 | `NL2SQL_POLICY` | `direct` | `direct` (schema → SQL) or `plan` (JSON plan → SQL; measured worse in the benchmark) |
 | `NL2SQL_PERSIST_ROWS` | `0` | `1` = keep full result rows in trace files |
+| `NL2SQL_ACCESS_MODE` | `unrestricted` | default access mode for databases **without** a policy file: `unrestricted` (Release 1 compatibility) or `restricted` (deny everything until a policy file lists objects) |
+| `NL2SQL_POLICY_DIR` | `<app_data>/policies` | folder holding per-database access policy files |
 
 ## 9. Troubleshooting
 
@@ -145,3 +147,129 @@ deleting history. If a reference is genuinely ambiguous the model answers
   accuracy from 46% to 83% at 2–4× the latency (see README benchmark section).
 - `plan` policy is available but measured 19 points worse than `direct` at 2.2×
   the tokens on the benchmark; keep `direct`.
+
+## 11. Views, fallback and the catalog cache (Release 1.1 M1)
+
+- **SQLite views are discovered like tables** and shown in the sidebar/table
+  explorer with a `view` tag (row count unknown). They are listed in the schema
+  prompt as `VIEW name (read-only view; rows unknown)`, can be linked and queried
+  read-only. Views are described from metadata only (no rows are scanned to
+  count them) and broken views are skipped with a note in the catalog.
+- **Linker fallback:** if a question shares no words with any table/column/value
+  (e.g. "Which team has the highest payroll?"), the app no longer sends an empty
+  schema. It deterministically picks up to 3 connected tables and records
+  `meta.link_fallback = {"mode": "fallback", "reason": "no_lexical_match", ...}`
+  in the answer metadata — never presented as a relevance match. If the database
+  has no accessible tables/views at all, the answer is a distinct
+  `no_schema_objects` ("cannot answer" chip) and no model call is made.
+- **Catalog freshness:** the catalog cache key is now a WAL-aware content
+  fingerprint — the whole database file plus the `-wal` file when present. Edits
+  committed in WAL mode (before or after a checkpoint), checkpoints, file
+  replacement and any byte change are detected; the catalog is rebuilt on the
+  next connect. Reconnecting an unchanged database still reuses the cache.
+  Cost: the entire file is hashed (≈64 ms for an 85 MB database, ≈0.07 ms for
+  16 KB) — see `docs/RELEASE1_1_M1_IMPLEMENTATION_REPORT.md` §13 for numbers.
+- The app checks the fingerprint before and after building a catalog and retries
+  if a writer committed in between, so a cached catalog always belongs to the
+  state it was built from. If the database keeps changing through every retry,
+  connecting fails with a `catalog_unstable` error (503) and nothing is cached
+  or activated — a previously connected database stays as it was. A commit that
+  lands right after the final check is picked up on the next connect.
+- **Fallback schema budget:** the 6,000-character limit is hard. A fallback
+  candidate that would exceed it is skipped (never truncated or emitted as a
+  malformed schema); if nothing fits, the answer is `no_schema_objects` with
+  `meta.link_fallback.mode = "none"` and no model call is made.
+
+## 12. Access policies — per-database table/column allow-list
+
+By default (no policy file, `NL2SQL_ACCESS_MODE=unrestricted`) the app behaves
+like Release 1: read-only access to every table. That mode is **compatibility,
+not authorization** — it is reported as `access.mode = "unrestricted"`.
+
+To restrict a database, create a policy file named after its `db_id` (shown in
+the sidebar/`/api/database/status`, e.g. `sample_company_ab12cd`) inside the
+policy folder (`data/app/policies/` by default):
+
+    data/app/policies/<db_id>.json
+    {
+      "version": 1,
+      "allowed_tables": {
+        "departments": "*",
+        "employees": ["id", "name", "role", "dept_id"]
+      }
+    }
+
+- Tables/views not listed are invisible (schema, sidebar, linker, prompt) and
+  cannot be queried. Columns not listed are hidden and reading them is denied —
+  including through `SELECT *`, aliases, joins, subqueries, CTEs and views.
+- `"*"` = all columns of that table. Column names must match the schema exactly;
+  the policy is validated on every connect. Unknown tables/columns, bad JSON,
+  wrong types or unknown keys → **connect fails with 422 `policy_invalid`** and
+  the database is not connected (fail closed; the error names no tables/columns).
+- Views are fail-closed: a view works only if the policy lists the view and its
+  columns **and** all underlying tables/columns the view reads. If not, the
+  query is blocked as a security rejection.
+- `NL2SQL_ACCESS_MODE=restricted` with no policy file denies everything until a
+  policy exists. Only `unrestricted` and `restricted` are accepted.
+- `COUNT(*)` is allowed on allowed tables (row counts of allowed tables are not
+  restricted).
+- The policy applies per database path identity: other databases are unaffected;
+  replacing the file at the same path keeps the policy (re-validated against the
+  new schema).
+- If a restricted query is refused, the answer shows the "Blocked (security)"
+  chip and a generic message — restricted names never appear in errors.
+- **Missing vs unreadable policy:** only a genuinely absent policy file uses the
+  default mode (`unrestricted`, or deny-all when `NL2SQL_ACCESS_MODE=restricted`).
+  An unreadable file, an inaccessible policy folder, a path that is a directory,
+  a broken symlink or an I/O error fails the connection with `policy_invalid`
+  (fail closed) — it never silently becomes unrestricted.
+- **Restricted mode hides values:** the visible catalog, schema, sidebar, linker
+  and prompts contain table/column names and structural metadata only. Sample
+  rows, value dictionaries and derived statistics (distinct/null counts,
+  ranges, dates) are removed for restricted databases — **including table row
+  counts**: the visible catalog has `row_count = null` for every table and view,
+  the schema prompt shows `rows unknown`, the database summary shows
+  "rows unknown" (never a total, never 0), and the sidebar shows "rows unknown"
+  instead of a count. Fallback candidate selection in restricted mode therefore
+  uses deterministic name order (base tables before views) instead of row
+  counts. The raw database and the raw catalog cache are not modified. Allowed
+  columns can of course still be queried and their results (including a
+  `COUNT(*)` you ask for) shown.
+- **Policy edits** are read at connect time: changing the file takes effect on
+  the next connect; the current connection keeps the policy it was opened with.
+- **Access-mode indicator:** the connected database card always shows the mode
+  — "Read-only · Unrestricted database access" (no allow-list configured;
+  everything the app can see may be read) or "Read-only · Restricted access"
+  (limited by the configured table/column policy). "Read-only" alone only means
+  the database cannot be modified; it is not an allow-list. If policy loading
+  fails, the connect shows the policy error and no access-mode/connected state.
+  At narrow widths the note wraps below the database summary.
+
+## 13. Security rejections
+
+When the model proposes a write/DDL statement (`DELETE`, `UPDATE`, `INSERT`,
+`CREATE`, `DROP`, `PRAGMA`, …), a multi-statement query, or a query touching
+disallowed data, the run ends immediately with status **`security_rejection`**
+(“Blocked (security)” chip):
+
+- the statement is never executed and never sent back to the model for repair
+  (exactly one model call is made);
+- the attempted SQL and its error class (`permission`) are listed under the
+  SQL attempts when the statement reached the validator;
+- trace/history record `answer_type: security_rejection`; it never becomes
+  follow-up context;
+- ordinary SQLite errors (missing column, syntax, …) are still repaired as before.
+
+## 14. Prompt-injection hardening (what it is and is not)
+
+Database names and values are wrapped in `<database_schema>` tags with a system
+instruction to treat them strictly as data; markup characters from the database
+are escaped, control characters neutralised, long values are truncated. The
+optional plan→SQL policy gets the same treatment for its generated plan: the
+plan JSON is strictly validated/bounded and inserted only inside
+`<query_plan>` tags as untrusted model output (malformed or oversized plans
+fail safely as `plan_unparseable`). This **reduces** prompt-injection risk — it
+does not eliminate it: a local 4B model can still be influenced by hostile
+values or plans. The enforced boundary is the read-only SQL validator/authorizer
+plus the access policy, not the prompt text. Research benchmark prompts are
+unchanged.

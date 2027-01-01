@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from nl2sql.app.settings import Settings  # noqa: E402
 from nl2sql.llm import LLMResponse  # noqa: E402
 
-TERMINAL = {"completed", "cannot_answer", "failed", "cancelled"}
+TERMINAL = {"completed", "cannot_answer", "failed", "cancelled", "security_rejection"}
 CSRF = {"X-Requested-With": "nl2sql-analyst"}
 
 
@@ -98,6 +98,58 @@ def create_sample_db(path: Path) -> Path:
     con.commit()
     con.close()
     return path
+
+
+def create_views_db(path: Path) -> Path:
+    """Cryptic base table t_001 + view regional_sales + a broken view (R11-002)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
+    con.executescript(
+        """
+        CREATE TABLE t_001 (id INTEGER PRIMARY KEY, r TEXT, amt REAL);
+        INSERT INTO t_001 VALUES (1,'North',100.0),(2,'North',50.0),(3,'South',80.0);
+        CREATE VIEW regional_sales AS
+            SELECT r AS region, SUM(amt) AS total FROM t_001 GROUP BY r;
+        CREATE VIEW broken_view AS SELECT * FROM missing_table_xyz;
+        """)
+    con.commit()
+    con.close()
+    return path
+
+
+def create_policy_db(path: Path) -> Path:
+    """Public table, restricted table, and views over both (R11-009 fixtures)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
+    con.executescript(
+        """
+        CREATE TABLE pub (id INTEGER PRIMARY KEY, name TEXT, note TEXT);
+        CREATE TABLE secret (id INTEGER PRIMARY KEY, secret TEXT, label TEXT);
+        INSERT INTO pub VALUES (1,'alpha','public note 1'),(2,'beta','public note 2');
+        INSERT INTO secret VALUES (1,'s-one','L1'),(2,'s-two','L2');
+        CREATE VIEW v_pub AS SELECT id, name FROM pub;
+        CREATE VIEW v_secret AS SELECT id, secret FROM secret;
+        CREATE VIEW v_mixed AS
+            SELECT p.id AS id, p.name AS name, s.label AS label
+            FROM pub p JOIN secret s ON p.id = s.id;
+        """)
+    con.commit()
+    con.close()
+    return path
+
+
+def db_id_of(db_path: Path) -> str:
+    from nl2sql.app.db_manager import db_id_for
+    return db_id_for(Path(db_path).resolve())
+
+
+def write_policy(settings, db_path: Path, doc) -> Path:
+    """Write a per-database policy file (dict/list -> JSON, str -> written verbatim)."""
+    import json as _json
+    settings.policy_dir.mkdir(parents=True, exist_ok=True)
+    p = settings.policy_dir / f"{db_id_of(db_path)}.json"
+    p.write_text(doc if isinstance(doc, str) else _json.dumps(doc))
+    return p
 
 
 @pytest.fixture

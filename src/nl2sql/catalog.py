@@ -52,6 +52,8 @@ def cell(v: Any, max_len: int = MAX_CELL_CHARS) -> Any:
         v = v.decode("utf-8", errors="replace")
     if isinstance(v, str):
         v = v.replace("\n", " ").strip()
+        # neutralise other control characters (malformed values must stay inert)
+        v = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", v)
         return v if len(v) <= max_len else v[: max_len - 1] + "..."
     if isinstance(v, float):
         return round(v, 6)
@@ -68,11 +70,43 @@ def _date_format(values: list[Any]) -> str | None:
     return None
 
 
+def _schema_objects(con: sqlite3.Connection) -> list[tuple[str, str]]:
+    """(name, type) of application tables and views; internal sqlite_* objects excluded.
+
+    Base tables keep the historical `ORDER BY name` order (byte-identical Spider
+    catalogs); views follow, also ordered by name. Object kinds are 'table' | 'view'.
+    """
+    rows = con.execute(
+        "SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') "
+        "AND name NOT LIKE 'sqlite_%' "
+        "ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, name").fetchall()
+    return [(r[0], r[1]) for r in rows]
+
+
 def _table_names(con: sqlite3.Connection) -> list[str]:
+    """Base table names only (legacy helper; views are discovered via _schema_objects)."""
     rows = con.execute(
         "SELECT name FROM sqlite_master WHERE type='table' "
         "AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
     return [r[0] for r in rows]
+
+
+def _view_columns(con: sqlite3.Connection, view: str) -> list[dict]:
+    """Columns of a view from SQLite metadata only (never queries the view's rows).
+
+    PRAGMA table_info on a view resolves the view definition; if the view is broken
+    (missing/inaccessible underlying object) SQLite raises and the caller skips it.
+    """
+    info = con.execute(f"PRAGMA table_info({q(view)})").fetchall()
+    cols = []
+    for _cid, name, ctype, notnull, _dflt, _pk in info:
+        cols.append({
+            "name": name, "type": (ctype or "").strip(),
+            "notnull": bool(notnull), "pk": False,
+            "distinct": None, "nulls": None, "kind": "text",
+            "values": [], "min": None, "max": None, "date_format": None,
+        })
+    return cols
 
 
 def _column_stats(con: sqlite3.Connection, table: str, col: str,
@@ -155,9 +189,14 @@ def build_catalog_conn(con, db_id: str) -> dict:
     """Build the catalog from an already-open connection (any SQLite file).
 
     Does not close `con` and never writes to it. `db_id` is only a label stored
-    in the result and cached by callers.
+    in the result and cached by callers. Discovers base tables and views; a view
+    contributes its name and columns only (no row count, statistics, value
+    dictionary, sample rows or invented relationships).
     """
-    tables = _table_names(con)
+    objects = _schema_objects(con)
+    tables = [name for name, kind in objects if kind == "table"]
+    views = [name for name, kind in objects if kind == "view"]
+    warnings: list[str] = []
     pk_by_table: dict[str, list[str]] = {}
     info_by_table: dict[str, list] = {}
     for t in tables:
@@ -196,7 +235,24 @@ def build_catalog_conn(con, db_id: str) -> dict:
                 "right": f"{f['ref_table']}.{f['ref_column']}",
                 "inferred": f["ref_column"] is None,
             })
-    return {"db_id": db_id, "tables": out_tables, "join_graph": join_graph}
+
+    for v in views:
+        try:
+            cols = _view_columns(con, v)
+        except sqlite3.Error:
+            # A view whose underlying objects are missing/inaccessible cannot be
+            # described from metadata; skip it instead of failing the whole catalog.
+            warnings.append(f"skipped view {v!r}: could not resolve its columns")
+            continue
+        out_tables.append({
+            "name": v, "type": "view", "row_count": None, "columns": cols,
+            "fks": [], "sample_rows": [],
+        })
+
+    cat: dict = {"db_id": db_id, "tables": out_tables, "join_graph": join_graph}
+    if warnings:
+        cat["warnings"] = warnings
+    return cat
 
 
 def catalog_path(db_id: str) -> Path:
@@ -224,11 +280,26 @@ def build_or_load(db_id: str, force: bool = False) -> dict:
 
 
 def catalog_summary(cat: dict) -> dict:
-    cols = [c for t in cat["tables"] for c in t["columns"]]
+    tabs = cat["tables"]
+    cols = [c for t in tabs for c in t["columns"]]
+    # Total rows: sum of KNOWN table row counts. If any base table's count is
+    # unknown -> total is unknown (None), never the sum treating unknown as 0.
+    # A catalog with only views has no known counts -> None; an empty catalog is
+    # genuinely 0. Unrestricted catalogs (all base tables have counts) sum
+    # exactly as before; views were never included in the total.
+    base_tabs = [t for t in tabs if t.get("type", "table") != "view"]
+    known_counts = [int(t["row_count"]) for t in base_tabs if t.get("row_count") is not None]
+    if any(t.get("row_count") is None for t in base_tabs):
+        rows_total: int | None = None
+    elif known_counts:
+        rows_total = sum(known_counts)
+    else:
+        rows_total = 0 if not tabs else None
     return {
-        "tables": len(cat["tables"]),
+        "tables": sum(1 for t in tabs if t.get("type", "table") != "view"),
+        "views": sum(1 for t in tabs if t.get("type") == "view"),
         "columns": len(cols),
-        "rows": sum(t["row_count"] for t in cat["tables"]),
+        "rows": rows_total,
         "columns_with_values": sum(
             1 for c in cols if c.get("values") and c.get("kind") == "text"),
         "date_columns": sum(1 for c in cols if c.get("kind") == "date"),
@@ -250,7 +321,14 @@ def render_schema(cat: dict, tables: list[str] | None = None,
         t = by.get(n)
         if t is None:
             continue
-        lines.append(f"TABLE {n} (rows={t['row_count']})")
+        is_view = t.get("type") == "view"
+        if is_view:
+            lines.append(f"VIEW {n} (read-only view; rows unknown)")
+        elif t.get("row_count") is None:
+            # Unknown cardinality (restricted catalogs): never print rows=None/0.
+            lines.append(f"TABLE {n} (rows unknown)")
+        else:
+            lines.append(f"TABLE {n} (rows={t['row_count']})")
         for c in t["columns"]:
             bits = [f"  {c['name']} {c['type'] or 'TEXT'}"]
             if c.get("pk"):
@@ -275,7 +353,7 @@ def render_schema(cat: dict, tables: list[str] | None = None,
                 elif c.get("distinct"):
                     bits.append(f"[{c['distinct']} distinct]")
             lines.append(" ".join(bits))
-        if include_samples and t.get("sample_rows"):
+        if include_samples and not is_view and t.get("sample_rows"):
             header = ", ".join(c["name"] for c in t["columns"])
             lines.append(f"  sample ({header}):")
             for row in t["sample_rows"]:

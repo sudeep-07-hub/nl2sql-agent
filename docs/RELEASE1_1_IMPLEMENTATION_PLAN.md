@@ -1,9 +1,47 @@
 # Release 1.1 — Proposed Implementation Plan
 
-Status: **proposal for review** (baseline audit: `docs/RELEASE1_1_BASELINE_AUDIT.md`).
-Nothing in this document has been implemented. Issue IDs refer to the register in the audit
-report (§14). All items are proposals, not established facts; estimates are deliberately avoided
-until each milestone is scoped by the implementer.
+> **Status update — M1 correction pass applied.** Findings from the static diff
+> review were corrected and regression-tested: policy loading now fails closed on
+> every filesystem error except genuine absence; unstable catalog snapshots are
+> rejected (`503 catalog_unstable`) and never cached/activated; restricted
+> catalogs strip value dictionaries and data-derived statistics; plan-stage
+> generated plans are validated, delimited and marked untrusted in guard mode;
+> the sidebar shows a persistent access-mode indicator; `Agent.run` defaults to
+> `link_fallback=False` (product passes `True`); the fallback schema budget is a
+> hard limit. Evidence: `docs/RELEASE1_1_M1_CORRECTION_REPORT.md`.
+>
+> **Status update — Milestone 1 implemented.** The approved Release 1.1 M1 scope
+> was issues R11-001, R11-002, R11-003, R11-008, R11-009 and R11-010
+> (database discovery, catalog correctness, security handling, prompt-injection
+> resistance, access controls). All six are implemented and tested; see
+> `docs/RELEASE1_1_M1_IMPLEMENTATION_REPORT.md` for evidence and
+> `docs/RELEASE1_1_ARCHITECTURE.md` for the design. The milestone labels below
+> were the audit-time grouping; the approved implementation order regrouped them.
+> Decisions applied: **adaptive budget** (later milestone), **WAL-aware reliable
+> fingerprint** (implemented as full-content hashing of main + `-wal`, not the
+> audit's hybrid sketch — see report §6), **bounded privacy-aware context**
+> (later milestone), **per-database table/column allow-list** (implemented,
+> §7), **Playwright** frontend testing (later milestone). Still open from this
+> plan: R11-004, R11-005/014, R11-006/007/011/012/013/015, frontend tests.
+>
+> **Status update — M1 final privacy correction.** Restricted-mode catalogs no
+> longer expose table row counts: every visible table/view has `row_count: null`,
+> summaries report total rows as unknown (`null`, never 0), schema rendering
+> shows `rows unknown`, fallback ordering treats counts as unknown, and the UI
+> displays "rows unknown". Evidence:
+> `docs/RELEASE1_1_M1_FINAL_PRIVACY_CORRECTION_REPORT.md`.
+
+> **Historical proposal (audit-time baseline).** The body below is the original
+> Release 1.0 → 1.1 proposal; its milestone numbering groups issues differently
+> from the approved implementation order described above. **Current status:**
+> the approved M1 scope (R11-001, R11-002, R11-003, R11-008, R11-009, R11-010) is
+> implemented, tested and documented (`docs/RELEASE1_1_M1_IMPLEMENTATION_REPORT.md`,
+> `docs/RELEASE1_1_M1_CORRECTION_REPORT.md`,
+> `docs/RELEASE1_1_M1_FINAL_PRIVACY_CORRECTION_REPORT.md`). Nothing outside that
+> M1 scope has been implemented — R11-004/005/006/007/011–021 remain proposals
+> for later milestones. Issue IDs refer to the register in the baseline audit
+> (`docs/RELEASE1_1_BASELINE_AUDIT.md`, §14); items below are proposals, not
+> established facts, and are not a claim of delivered work.
 
 ## Ground rules (apply to every milestone)
 

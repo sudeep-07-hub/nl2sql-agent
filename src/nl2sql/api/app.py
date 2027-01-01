@@ -120,6 +120,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             "model": {"configured": settings.model, "url": settings.ollama_url},
             "limits": {"max_rows": settings.max_rows, "timeout_s": settings.timeout_s,
                        "num_predict": settings.num_predict},
+            "access": {"default_mode": settings.access_mode},
             "frontend_built": (settings.frontend_dist / "index.html").exists(),
         }
 

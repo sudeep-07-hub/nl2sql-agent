@@ -19,7 +19,8 @@ def classify_sql_error(message: str | None) -> str:
     if not message:
         return "none"
     m = message.lower()
-    if "guardrail" in m or "not authorized" in m or "authorized" in m or "readonly" in m or "read-only" in m:
+    if ("guardrail" in m or "not authorized" in m or "authorized" in m
+            or "permission denied" in m or "readonly" in m or "read-only" in m):
         return "permission"
     if "interrupt" in m or "timeout" in m or "timed out" in m:
         return "timeout"

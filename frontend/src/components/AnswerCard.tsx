@@ -12,9 +12,11 @@ import {
 const STATUS_LABEL: Record<string, string> = {
   completed: 'Completed', cannot_answer: 'Cannot answer', failed: 'Failed',
   cancelled: 'Cancelled', running: 'Running', queued: 'Queued',
+  security_rejection: 'Blocked (security)',
 };
 const STATUS_CLASS: Record<string, string> = {
   completed: 'ok', cannot_answer: 'warn', failed: 'bad', cancelled: '', running: 'accent', queued: 'accent',
+  security_rejection: 'bad',
 };
 
 export function AnswerCard({ turn, onCancel }: { turn: Turn; onCancel: () => void }) {

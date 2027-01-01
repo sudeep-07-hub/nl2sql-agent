@@ -53,10 +53,16 @@ is never called.
 ### Repair loop (`src/nl2sql/agent.py`)
 - At most 2 repair attempts; feedback is the SQLite error string + previous SQL.
 - Stops early if the same error repeats.
-- Every repaired SQL passes the same three layers again — a guardrail rejection
-  cannot be "repaired" into an unrestricted query.
-- Guardrail rejection, `CANNOT_ANSWER`, empty output (`no_sql`) and unanswerable
-  results are distinct terminal states; nothing is silently executed.
+- Every repaired SQL passes the same three layers again.
+- **Release 1.1 (R11-008):** a security rejection (validator, access policy or
+  read-only authorizer) is terminal: it records `security_rejection`, makes no
+  further model call and is never fed back into the repair loop. Plain write-only
+  model output that never yields SELECT/WITH SQL is also a `security_rejection`
+  (not `no_sql`). A guardrail rejection can therefore never be "repaired" into
+  an unrestricted query.
+- `CANNOT_ANSWER`, empty output (`no_sql`), SQLite execution errors (`sql_failed`,
+  repairable) and security rejections are distinct terminal states; nothing is
+  silently executed.
 
 ### HTTP API (`src/nl2sql/api/app.py`)
 - Bind to 127.0.0.1 in `scripts/run_app.sh` and docs.
@@ -117,8 +123,158 @@ is never called.
   equivalent enforcement before the LLM is pointed at it.
 - Intel/AMD/ARM macOS/Linux tested manually; Windows was not run in this environment.
 
-## 4. What to check if you audit this
+## 4. Release 1.1 Milestone 1 additions (database correctness & access control)
 
-    python3 -m pytest tests/test_security.py tests/test_connection.py tests/test_api.py
-    # 80 tests cover: validate_sql allow/deny lists, authorizer deny on raw
-    # connections, timeout interruption, row cap, path policy, origin/CSRF guards.
+Architecture details: `docs/RELEASE1_1_ARCHITECTURE.md`.
+
+### 4.1 SQLite views
+Views are catalogued from `sqlite_master` (`type='view'`) with columns from
+`PRAGMA table_info(view)` only — view contents are never queried to describe
+them, no statistics/sample rows/value dictionaries are collected, and no
+relationships are invented. A view whose definition cannot be resolved is
+skipped and recorded in the catalog's `warnings`. The executor still runs them
+through the same read-only connection, authorizer, timeout and row cap. A view
+never bypasses the access policy (§4.3): SQLite reports its underlying table
+reads to the authorizer too.
+
+### 4.2 Catalog identity: WAL-aware fingerprint
+`app/catalog_store.py` hashes the **whole main database file and the whole
+`-wal` file when present** (plus size) — the old "first+last 4 MB for >64 MB"
+sampling is gone. Committed-but-uncheckpointed WAL transactions change the
+fingerprint; a checkpoint also changes it (rebuild is conservative but safe).
+The catalog is built inside one read transaction (`BEGIN` … read-only snapshot)
+and cached only if the fingerprint is identical before and after the build.
+If the database keeps changing for every bounded attempt (default 3),
+`CatalogStore.get_or_build()` raises `CatalogUnstableError`; `connect` returns
+`503 catalog_unstable` with a generic message, nothing is cached, and any
+previously active connection stays active and unchanged (an unstable catalog can
+never become active). Limit: a commit that lands after the final fingerprint
+read is caught on the next connect — closing that window would need a write
+lock, which a read-only tool must not take. Cost is linear (~64 ms per 85 MB
+here, vs ~6 ms sampled before); see the M1 report.
+
+### 4.3 Per-database access policy (R11-009)
+Read-only execution is still **not** authorization. A per-database policy can
+restrict which tables/views and columns are visible and readable:
+
+- Location: `<policy_dir>/<db_id>.json`; default `<app_data>/policies`
+  (`NL2SQL_POLICY_DIR`). `db_id` is the stable path-derived identity the app
+  shows in `/api/database/status`. Different files have different identities;
+  replacing the file at the same path keeps the policy, re-validated on connect.
+- Format: `{"version": 1, "allowed_tables": {"departments": "*",
+  "employees": ["id", "name", "role"]}}` (optional informational keys
+  `note`, `database`; unknown keys rejected).
+- Modes: **unrestricted** (default, `NL2SQL_ACCESS_MODE=unrestricted`, no policy
+  file — legacy Release 1 behaviour, explicitly labelled `mode: unrestricted`),
+  **restricted** from a policy file, or **restricted** deny-all under
+  `NL2SQL_ACCESS_MODE=restricted` with no file. Invalid `NL2SQL_ACCESS_MODE`
+  fails at startup.
+- Fail closed: an unreadable, non-JSON, unknown-shape, or unknown-object policy
+  makes `connect` return `422 policy_invalid` with a generic message (no table,
+  column, path or content echoes) and the database does not become current. It
+  never silently falls back to unrestricted. **Only a genuinely absent file**
+  (`FileNotFoundError` where no directory entry exists) follows the configured
+  missing-policy behaviour; `Path.exists()` is not used to decide absence
+  because it reports permission/IO failures as missing. Unreadable file,
+  inaccessible directory, path that is a directory, dangling symlink,
+  unresolvable/invalid path, I/O error and invalid UTF-8 all raise `PolicyError`
+  → fail closed (`policy_invalid`).
+- Enforcement: (A) the visible catalog (schema API, tables, summary, linker,
+  index, prompt schema) is filtered; **sample rows are dropped, every visible
+  column's value dictionary is emptied (`values: []`) together with its
+  data-derived statistics (`distinct`, `nulls`, `min`, `max`, `date_format`),
+  and every visible table/view has `row_count = None` (unknown cardinality) in
+  restricted mode** — all data-derived cardinality is removed, never replaced by
+  0; `catalog_summary()` reports `rows: null` when any base table's count is
+  unknown (an empty catalog is genuinely 0; a view-only catalog is unknown);
+  `render_schema()` prints `TABLE name (rows unknown)`; fallback ordering treats
+  unknown counts as a separate group after known counts (so restricted fallback
+  is deterministic name order: base tables before views). Only structural
+  metadata (name, type, key/FK flags) remains, so values cannot reach schema
+  rendering, summaries or prompts indirectly; the raw catalog on disk is
+  untouched; (B) the executor authorizer
+  checks every `SQLITE_READ(table, column)` (aliases, joins, subqueries, CTEs
+  and view expansions all report their real tables/columns); denials return a
+  typed rejection with a generic message, never the denied names; (C) API
+  responses expose only the filtered schema and an `access` summary.
+- The policy is read at connect time and held by the active connection: editing
+  the policy file takes effect on the next reconnect. The current connection is
+  not silently changed mid-session.
+- Views are fail-closed: a view works only if the policy allows the view and
+  its columns **and** every underlying table/column it reads.
+- `column == ""` reads (`COUNT(*)`, rowid access) are allowed for an allowed
+  table; row counts of allowed tables are not restricted.
+
+### 4.4 Security rejection behaviour
+`ExecResult.rejected/reject_reason` are set by the guards, not by string
+matching: `validator` (write/DDL keyword, multi-statement, non-SELECT/WITH),
+`access_policy`, `disallowed_operation`. A write-only model reply that never
+becomes SELECT/WITH is detected by `parsing.detect_write_attempt`. All of these
+end the run as `status = security_rejection` with `meta.answer_type =
+security_rejection`, `sql.validation = refused`, attempt `error_type =
+permission`, and **no repair model call**. Payload history/trace record it; the
+statement is never used as conversation context.
+
+### 4.5 Prompt-injection hardening and its limits (R11-010)
+Product prompts (`QueryService` → `Agent.run(untrusted_guard=True)`) neutralise
+control characters, escape `& < >` in database-derived text and wrap the schema
+in `<database_schema>…</database_schema>` (≤12 000 chars) and conversation
+context in `<conversation_context>…</conversation_context>` (≤4 000 chars); a
+security rule appended to the system prompt says that text is untrusted data,
+never instructions. Catalog values are truncated to 60 chars with control
+characters neutralised; sample rows are never put in prompts. **Plan mode,
+stage 2:** the plan generated in stage 1 is untrusted model output too —
+`validate_plan()` rejects malformed/unknown-key/oversized (> 4000 chars) plans
+as `plan_unparseable` (no SQL-stage call), and valid plans are inserted only
+inside `<query_plan>…</query_plan>` (escaped, bounded) under a heading that
+identifies the plan as untrusted data. Delimiters are not a security boundary:
+**these measures reduce risk; they do not prevent prompt injection.** A 4B model
+can still be persuaded by hostile values or plans. The authoritative boundaries
+remain the read-only validator/authorizer and the access policy; tests confirm a
+manipulated model (or an injected plan) cannot write or read restricted data.
+Research prompts are byte-identical (the guard is opt-in and plan validation is
+skipped when it is off).
+
+### 4.6 Remaining limitations after M1 (incl. correction pass)
+- Prompt injection is mitigated, not eliminated (schema, context and plan stages).
+- The plan-stage guard applies to the optional `plan` policy in product mode
+  only; guarded stage 2 is still prompt-level mitigation — the executor stays
+  the boundary.
+- Views over restricted underlying objects are denied (fail closed) rather than
+  delegated; column-level view policies are not more granular than base tables.
+- WAL fingerprinting reads the full files: linear cost on multi-GB databases.
+- A commit after the final fingerprint read is seen on the next connect.
+- Policy files are read at connect time: edits/revocations take effect on the
+  next reconnect, not mid-connection.
+- The on-disk catalog cache (raw catalog for the fingerprint) still contains
+  sample rows/value dictionaries/row counts under the same OS-file trust as the
+  source DB; restricted mode filters them out of the visible catalog, API and
+  prompts.
+- In restricted mode row counts are unknown everywhere (`row_count: null`,
+  summary `rows: null`, `rows unknown` in schema/UI). Fallback candidate ordering
+  therefore no longer uses row counts there and is deterministic name order
+  (base tables before views) — a deliberate, tested behaviour change vs
+  unrestricted mode, where known counts still order candidates.
+- `COUNT(*)` and rowid access are permitted for allowed tables.
+- Policy files are local JSON owned by the OS user; there is no separate policy
+  editor UI/API. Filesystem failures are fail-closed; OS-level read access to
+  the database file itself is outside the application's control.
+- The access-mode indicator reflects the application's own read-only + policy
+  model; it does not claim complete authorization against OS-level access paths.
+
+## 5. What to check if you audit this
+
+    python3 -m pytest
+    # 228 tests: validate_sql allow/deny lists, authorizer (read-only + access
+    # policy), timeout/row cap, path policy, origin/CSRF, views, linker fallback
+    # + strict budget, WAL fingerprint, catalog snapshot stability, security
+    # rejection terminality + write-attempt classification, prompt guard, plan
+    # guard/validation, policy loading fail-closed, restricted value + row-count
+    # privacy.
+
+## 4.7 Release 1.1 M1 test coverage added
+`tests/test_views.py` (6), `tests/test_fallback.py` (11), `tests/test_fingerprint.py` (8),
+`tests/test_security_rejection.py` (33), `tests/test_prompt_guard.py` (6),
+`tests/test_policy.py` (22), `tests/test_m1_integration.py` (9), plus the
+correction pass: `tests/test_policy_hardening.py` (25),
+`tests/test_catalog_stability.py` (6), `tests/test_plan_guard.py` (22).

@@ -1,0 +1,40 @@
+{
+ "hashes": {
+  "data/eval/eval_set.json": "7260be837bab4094d1081c0c4e81793982cc2d3d0aef1787dfee44be45ef8b8c",
+  "results/stage2_linking.json": "46f85ca410016566fe4c39fbf3e7f79caaff3681c68472dcadfbe76df02aece1",
+  "results/stage4_eval.json": "d0cc4f97f19386daa151a8cb7755e7dbf0be785e17191e9795f45ce700cd8d69",
+  "results/stage5_experiments.json": "f262e9a12459048a5961014d80a4f38cdd2789306dd2c7a0bef665cb38d6dcae",
+  "results/traces/direct.jsonl": "3f73f6e4d956137576440da4fc3f4f8801cba7f987658abb79cbb9365886804d",
+  "results/traces/direct_retry.jsonl": "0877924740de372fdc328c50c841d933baec1c453d271e30271d269023e177bd",
+  "results/traces/plan.jsonl": "e0bbcad7eca2a4196037c5ed4d47b0c32ae472e2833123d64c0352a7a3897727",
+  "results/traces/plan_retry.jsonl": "cf6befe1a6a1992889e925356ac0c867ab40f947bff1639bbc02fe0b11dfd10a"
+ },
+ "eval": {
+  "direct": {
+   "strict_ex": 0.46,
+   "with_retry_ex": 0.83,
+   "strict_refusal": 0.9333,
+   "with_retry_refusal": 0.9333,
+   "n_missing": 0,
+   "matches_saved": true
+  },
+  "plan": {
+   "strict_ex": 0.2,
+   "with_retry_ex": 0.64,
+   "strict_refusal": 0.4,
+   "with_retry_refusal": 0.8,
+   "n_missing": 0,
+   "matches_saved": true
+  }
+ },
+ "linker": {
+  "e1_bm25_full@3": 0.93,
+  "e1_bm25_saved": 0.93,
+  "e1_full(+fk)_full@3": 1.0,
+  "e1_full(+fk)_saved": 1.0,
+  "e2_full@3": 0.79,
+  "e2_saved": 0.79,
+  "e2_tables": 873
+ },
+ "all_match": true
+}

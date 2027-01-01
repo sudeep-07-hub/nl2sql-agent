@@ -20,7 +20,11 @@ from pathlib import Path
 
 from ..catalog import catalog_summary
 from ..evaldata import connect_ro_file
-from .catalog_store import CatalogStore
+from .catalog_store import CatalogStore, CatalogUnstableError
+from .policy import (
+    AccessPolicy, PolicyError, apply_policy, load_policy, unrestricted_policy,
+    validate_policy,
+)
 
 SQLITE_MAGIC = b"SQLite format 3\x00"
 
@@ -54,6 +58,14 @@ class NoDatabase(DbError):
     code, status = "no_database", 409
 
 
+class PolicyInvalid(DbError):
+    code, status = "policy_invalid", 422
+
+
+class CatalogUnstable(DbError):
+    code, status = "catalog_unstable", 503
+
+
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -73,6 +85,8 @@ class ConnectedDb:
     catalog_cached: bool
     connected_utc: str
     summary: dict = field(default_factory=dict)
+    policy: AccessPolicy = field(default_factory=unrestricted_policy)
+    access: dict = field(default_factory=dict)
 
     def public(self) -> dict:
         return {
@@ -83,6 +97,7 @@ class ConnectedDb:
             "read_only": True,
             "connected_utc": self.connected_utc,
             "summary": self.summary,
+            "access": self.access or self.policy.summary(),
         }
 
 
@@ -131,11 +146,31 @@ class ConnectionManager:
         except sqlite3.Error:
             raise NotSqlite("The file could not be opened as a readable SQLite database.")
         db_id = db_id_for(p)
-        catalog, fp, cached = self.catalog_store.get_or_build(p, db_id)
+        try:
+            raw_catalog, fp, cached = self.catalog_store.get_or_build(p, db_id)
+        except CatalogUnstableError:
+            # The catalog could not be verified against a stable snapshot: refuse
+            # the connect and leave any previously active connection untouched.
+            raise CatalogUnstable(
+                "The database kept changing while its schema was being inspected. "
+                "Nothing was activated or cached; wait for writes to finish and "
+                "connect again.")
+        # Access policy is loaded and validated BEFORE the database becomes
+        # current. A configured policy that cannot be trusted fails closed
+        # (connect refused); a missing policy in "restricted" default mode is
+        # deny-all. The visible catalog is the policy-filtered view.
+        try:
+            policy = load_policy(self.settings.policy_dir, db_id, self.settings.access_mode)
+            validate_policy(policy, raw_catalog)
+        except PolicyError:
+            raise PolicyInvalid(
+                "The access policy for this database is invalid or could not be loaded "
+                "(fail closed). Fix or remove the policy file and connect again.")
+        visible = apply_policy(raw_catalog, policy) if policy.restricted else raw_catalog
         cur = ConnectedDb(
-            path=p, name=p.name, db_id=db_id, fingerprint=fp, catalog=catalog,
+            path=p, name=p.name, db_id=db_id, fingerprint=fp, catalog=visible,
             catalog_cached=cached, connected_utc=_utc_now(),
-            summary=catalog_summary(catalog))
+            summary=catalog_summary(visible), policy=policy, access=policy.summary())
         with self._lock:
             self._current = cur
         return cur
@@ -163,7 +198,8 @@ class ConnectionManager:
 
     def tables(self) -> list[dict]:
         cur = self.require()
-        return [{"name": t["name"], "row_count": t.get("row_count", 0),
+        return [{"name": t["name"], "type": t.get("type", "table"),
+                 "row_count": t.get("row_count"),
                  "column_count": len(t["columns"])}
                 for t in cur.catalog["tables"]]
 
@@ -173,7 +209,8 @@ class ConnectionManager:
         tables = []
         for t in cur.catalog["tables"]:
             tables.append({
-                "name": t["name"], "row_count": t.get("row_count", 0),
+                "name": t["name"], "type": t.get("type", "table"),
+                "row_count": t.get("row_count"),
                 "columns": [{
                     "name": c["name"], "type": c.get("type", ""),
                     "pk": bool(c.get("pk")), "notnull": bool(c.get("notnull")),

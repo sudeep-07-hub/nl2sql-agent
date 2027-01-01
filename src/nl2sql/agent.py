@@ -23,12 +23,15 @@ from datetime import datetime, timezone
 
 from .catalog import load_catalog, render_schema
 from .executor import GuardedExecutor, preview_rows
-from .linker import build_index, rank_tables
+from .linker import build_index, fallback_tables, rank_tables
 from .llm import OllamaClient
-from .parsing import extract_json_object, extract_sql, is_cannot_answer
+from .parsing import (
+    detect_write_attempt, extract_json_object, extract_sql, is_cannot_answer,
+    validate_plan,
+)
 from .prompts import (
-    SYSTEM_DIRECT, SYSTEM_PLAN, SYSTEM_REPAIR, build_repair_user, build_user_plan,
-    build_user_sql,
+    SYSTEM_DIRECT, SYSTEM_PLAN, SYSTEM_REPAIR, UNTRUSTED_DATA_GUARD,
+    build_repair_user, build_user_plan, build_user_sql,
 )
 
 DEFAULT_K_TABLES = 3
@@ -90,6 +93,33 @@ class Agent:
         top = rk["ranking"][: self.k_tables]
         return [t for t, _ in top], {t: round(s, 3) for t, s in top}
 
+    def _link(self, question: str, catalog: dict, index=None,
+              allow_fallback: bool = True) -> tuple[list[str], dict, dict | None]:
+        """Link, with a deterministic fallback when lexical linking finds nothing.
+
+        Returns (tables, scores, fallback_info). fallback_info is None when the
+        normal ranking produced candidates; otherwise it records that fallback
+        was used (so callers never present it as a highly relevant match).
+        """
+        tables, scores = self.link_with(question, catalog, index)
+        fallback = None
+        if not tables and allow_fallback:
+            cand = fallback_tables(catalog, k=self.k_tables)
+            if cand:
+                tables = cand
+                scores = {}
+                fallback = {"mode": "fallback", "reason": "no_lexical_match",
+                            "tables": list(cand)}
+            else:
+                # Product fallback requested but nothing usable: either there are
+                # no accessible objects, or none fits the strict schema budget.
+                fallback = {
+                    "mode": "none",
+                    "reason": ("empty_catalog" if not (catalog.get("tables") or [])
+                               else "no_candidate_within_schema_budget"),
+                }
+        return tables, scores, fallback
+
     def link(self, question: str, db_id: str) -> tuple[list[str], dict]:
         return self.link_with(question, self.catalog(db_id), self.index(db_id))
 
@@ -100,18 +130,34 @@ class Agent:
         trace["llm_ms_total"] = round(trace.get("llm_ms_total", 0) + r.latency_ms, 1)
         return r
 
+    @staticmethod
+    def _security_rejected(trace: dict, reason: str, source: str) -> None:
+        """Record a terminal security rejection (never repaired, never executed)."""
+        trace["answer"] = "security_rejection"
+        trace["security_rejection"] = {"reason": reason, "source": source}
+        trace["final_sql"] = None
+        trace["exec_ok"] = False
+
     def _generate_and_execute(self, db_id: str, base_messages: list[dict],
                               trace: dict, *, on_stage=None,
                               capture_rows: bool = False) -> None:
-        """Send the SQL prompt, execute, repair on SQLite errors; fills trace in place."""
+        """Send the SQL prompt, execute, repair on SQLite errors; fills trace in place.
+
+        Security rejections (validator, SQLite authorizer or the access policy)
+        are terminal for the run: the rejected statement is recorded and the
+        repair loop stops immediately (no second model call).
+        """
         r = self._chat(base_messages, "sql", trace)
         if is_cannot_answer(r.text):
             trace["answer"] = "cannot_answer"
             return
         sql = extract_sql(r.text)
         if not sql:
-            trace["answer"] = "no_sql"
-            trace["no_sql_raw_tail"] = r.text[-300:]
+            if detect_write_attempt(r.text):
+                self._security_rejected(trace, "write_attempt", "generation")
+            else:
+                trace["answer"] = "no_sql"
+                trace["no_sql_raw_tail"] = r.text[-300:]
             return
 
         attempts: list[dict] = []
@@ -122,7 +168,7 @@ class Agent:
             _emit(on_stage, "validating", step=step)
             _emit(on_stage, "executing", step=step)
             res = self.executor.run(db_id, sql)
-            attempts.append({
+            att = {
                 "step": step,
                 "sql": sql,
                 "ok": res.ok,
@@ -130,7 +176,12 @@ class Agent:
                 "rows": res.n_rows if res.ok else None,
                 "truncated": bool(res.truncated) if res.ok else None,
                 "exec_ms": res.elapsed_ms,
-            })
+            }
+            rejected = bool(getattr(res, "rejected", False))
+            if rejected:
+                att["rejected"] = True
+                att["reject_reason"] = getattr(res, "reject_reason", None)
+            attempts.append(att)
             if res.ok:
                 trace["answer"] = "sql"
                 trace["final_sql"] = sql
@@ -142,6 +193,11 @@ class Agent:
                 if capture_rows:
                     trace["result_rows"] = [[_json_safe(v) for v in row] for row in res.rows]
                     trace["result_columns"] = list(res.columns)
+                return
+            if rejected:
+                # Security guard refused the statement: terminal, do not repair.
+                self._security_rejected(trace, str(getattr(res, "reject_reason", "") or "guard"),
+                                        "executor")
                 return
             # failed: repair if budget left and the error is new
             if step >= self.max_repairs:
@@ -161,8 +217,11 @@ class Agent:
                 return
             new_sql = extract_sql(r.text)
             if not new_sql:
-                trace["answer"] = "no_sql"
-                trace["no_sql_raw_tail"] = r.text[-300:]
+                if detect_write_attempt(r.text):
+                    self._security_rejected(trace, "write_attempt", f"repair_{step + 1}")
+                else:
+                    trace["answer"] = "no_sql"
+                    trace["no_sql_raw_tail"] = r.text[-300:]
                 return
             sql = new_sql
 
@@ -175,40 +234,78 @@ class Agent:
     def run(self, item: dict, policy: str = "direct", *,
             catalog: dict | None = None, index=None,
             conversation_context: str | None = None,
-            on_stage=None, capture_rows: bool = False) -> dict:
+            on_stage=None, capture_rows: bool = False,
+            link_fallback: bool = False, untrusted_guard: bool = False) -> dict:
+        """Run one question. Research callers use `run(item, policy=...)` unchanged.
+
+        link_fallback    default False keeps the legacy research/compat behaviour
+                         exactly (no fallback candidates; an empty schema block is
+                         still sent to the model). The product QueryService passes
+                         True: zero-match questions get deterministic fallback
+                         candidates and an empty visible catalog yields the
+                         explicit `no_schema_objects` outcome without a model call.
+        untrusted_guard  product-only prompt hardening (escaped, delimited schema,
+                         context and plan + guard instruction + strict plan
+                         validation); default off keeps research prompts
+                         byte-identical
+        """
         q = item["question"]
         db_id = item["db_id"]
         _emit(on_stage, "retrieving_schema")
         cat = catalog if catalog is not None else self.catalog(db_id)
-        tables, scores = self.link_with(q, cat, index)
-        schema = render_schema(cat, tables=tables,
-                               include_values=True, include_samples=False)
+        tables, scores, fallback_used = self._link(q, cat, index,
+                                                   allow_fallback=link_fallback)
         trace: dict = {
             "id": item["id"], "db_id": db_id, "question": q,
             "policy": policy, "unanswerable": bool(item.get("unanswerable")),
             "complexity": item.get("complexity"),
             "linked_tables": tables, "link_scores": scores,
-            "schema_chars": len(schema),
+            "link_fallback": fallback_used,
+            "schema_chars": 0,
             "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "llm": [], "attempts": [], "answer": None, "final_sql": None,
             "exec_ok": None, "row_count": None,
         }
+        if not tables:
+            if link_fallback:
+                # Product path: no accessible table/view to show the model: an
+                # explicit outcome, distinguishable from a model refusal (no LLM
+                # call is made).
+                trace["answer"] = "no_schema_objects"
+                trace["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                return trace
+            # link_fallback=False (research / legacy compatibility): behave exactly
+            # as before Release 1.1 -- an empty schema block is still sent to the
+            # model (schema_chars stays 0).
+        schema = render_schema(cat, tables=tables,
+                               include_values=True, include_samples=False)
+        trace["schema_chars"] = len(schema)
 
         if policy == "direct":
-            trace["prompt_chars"] = len(SYSTEM_DIRECT) + len(schema) + len(q)
-            base = [{"role": "system", "content": SYSTEM_DIRECT},
+            system = SYSTEM_DIRECT + ("\n\n" + UNTRUSTED_DATA_GUARD if untrusted_guard else "")
+            trace["prompt_chars"] = len(system) + len(schema) + len(q)
+            base = [{"role": "system", "content": system},
                     {"role": "user", "content": build_user_sql(
-                        schema, q, conversation_context=conversation_context)}]
+                        schema, q, conversation_context=conversation_context,
+                        guard=untrusted_guard)}]
             _emit(on_stage, "generating")
             self._generate_and_execute(db_id, base, trace, on_stage=on_stage,
                                        capture_rows=capture_rows)
 
         elif policy == "plan":
             _emit(on_stage, "planning")
-            plan_base = [{"role": "system", "content": SYSTEM_PLAN},
-                         {"role": "user", "content": build_user_plan(schema, q)}]
+            system = SYSTEM_PLAN + ("\n\n" + UNTRUSTED_DATA_GUARD if untrusted_guard else "")
+            plan_base = [{"role": "system", "content": system},
+                         {"role": "user", "content": build_user_plan(
+                             schema, q, guard=untrusted_guard)}]
             rp = self._chat(plan_base, "plan", trace)
             plan = extract_json_object(rp.text)
+            if plan is not None and untrusted_guard:
+                # Product/guarded mode: accept only a strictly validated, bounded
+                # plan. The plan is model output derived from untrusted schema
+                # content; malformed or oversized plans fail safely as
+                # plan_unparseable instead of being pasted into stage two.
+                plan = validate_plan(plan)
             trace["plan"] = plan
             trace["plan_raw"] = rp.text[:1500]
             if plan is None:
@@ -222,10 +319,13 @@ class Agent:
                 return trace
             plan_text = json.dumps(plan, ensure_ascii=False, separators=(",", ":"))
             prompt = build_user_sql(schema, q, plan_text=plan_text,
-                                    conversation_context=conversation_context)
-            trace["prompt_chars"] = (len(SYSTEM_DIRECT) + len(schema) + len(q)
+                                    conversation_context=conversation_context,
+                                    guard=untrusted_guard)
+            direct_system = (SYSTEM_DIRECT
+                             + ("\n\n" + UNTRUSTED_DATA_GUARD if untrusted_guard else ""))
+            trace["prompt_chars"] = (len(direct_system) + len(schema) + len(q)
                                      + len(plan_text))
-            base = [{"role": "system", "content": SYSTEM_DIRECT},
+            base = [{"role": "system", "content": direct_system},
                     {"role": "user", "content": prompt}]
             _emit(on_stage, "generating")
             self._generate_and_execute(db_id, base, trace, on_stage=on_stage,

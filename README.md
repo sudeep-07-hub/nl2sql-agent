@@ -32,8 +32,42 @@ Docs: [User guide](docs/USER_GUIDE.md) · [Security](docs/SECURITY.md) ·
 [API](docs/API.md) · [Architecture](docs/RELEASE1_ARCHITECTURE.md) ·
 [Implementation plan + verification log](docs/RELEASE1_IMPLEMENTATION_PLAN.md)
 
-Tests: `python3 -m pytest` → 80 tests (unit, integration with a scripted fake
-LLM, API guards, acceptance journey, research regression). Two live checks were
+### Release 1.1 — Milestone 1 (database correctness & security foundations)
+
+Implemented on top of Release 1 (228 tests pass; research evidence unchanged):
+
+- SQLite **views** are discovered, rendered, linked and queryable read-only.
+- **Linker fallback**: zero-match questions get a deterministic candidate set
+  (recorded in `meta.link_fallback`) instead of an empty schema; empty/denied
+  databases return an explicit `no_schema_objects` answer.
+- **WAL-aware catalog fingerprint**: the whole database file + `-wal` file are
+  hashed; committed WAL writes, checkpoints and file replacement invalidate the
+  cached catalog. Catalog builds run inside one read snapshot and are cached only
+  when the fingerprint is stable across the build.
+- **Security rejections are terminal**: writes/DDL/multi-statement/permission
+  violations end as status `security_rejection` with no repair model call.
+- **Per-database table/column allow-list** policy (`data/app/policies/<db_id>.json`,
+  `NL2SQL_ACCESS_MODE`, `NL2SQL_POLICY_DIR`), enforced in the visible schema, the
+  SQLite authorizer (aliases, joins, subqueries, views) and API responses;
+  malformed policies fail closed (`422 policy_invalid`). In restricted mode the
+  visible catalog, API and prompts expose no data-derived values, statistics or
+  table row counts (row counts are unknown — never 0); the sidebar shows
+  "rows unknown" and the access mode.
+- **Prompt-injection hardening** for product prompts: escaped, delimited
+  `<database_schema>` / `<conversation_context>` blocks, a system guard rule and
+  bounded/neutralised values (mitigation only — executor remains the boundary).
+
+Docs: [1.1 architecture](docs/RELEASE1_1_ARCHITECTURE.md) ·
+[M1 implementation report](docs/RELEASE1_1_M1_IMPLEMENTATION_REPORT.md) ·
+[M1 correction report](docs/RELEASE1_1_M1_CORRECTION_REPORT.md) ·
+[M1 final privacy correction](docs/RELEASE1_1_M1_FINAL_PRIVACY_CORRECTION_REPORT.md) ·
+[1.1 baseline audit](docs/RELEASE1_1_BASELINE_AUDIT.md) ·
+[1.1 plan](docs/RELEASE1_1_IMPLEMENTATION_PLAN.md)
+
+Tests: `python3 -m pytest` → 228 tests (unit, integration with a scripted fake
+LLM, API guards, acceptance journey, research regression, plus M1 views /
+fallback / WAL fingerprint / catalog stability / security-rejection /
+prompt-guard / plan-guard / policy / restricted-privacy suites). Two live checks were
 run against real Ollama `qwen3:4b` through the API and the browser UI (see the
 verification log).
 

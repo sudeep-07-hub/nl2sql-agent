@@ -1,4 +1,5 @@
 // Small pure helpers: SQL highlighting, CSV/TSV, clipboard, formatting.
+import type { DbAccessInfo } from './types';
 
 export function escapeHtml(s: string): string {
   return s
@@ -113,6 +114,16 @@ export function formatMs(ms?: number | null): string {
   return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`;
 }
 
+/**
+ * Row-count label for catalog metadata (tables, sidebar summary).
+ * null/undefined = unknown cardinality (e.g. restricted catalogs): show
+ * "rows unknown" -- never substitute 0. A real 0 is still shown as "0 rows".
+ */
+export function formatRowCount(n?: number | null): string {
+  if (n === null || n === undefined || Number.isNaN(n)) return 'rows unknown';
+  return `${n} rows`;
+}
+
 export function formatCell(v: unknown): string {
   if (v === null || v === undefined) return 'NULL';
   if (typeof v === 'boolean') return v ? 'true' : 'false';
@@ -140,4 +151,45 @@ export const STAGE_LABELS: Record<string, string> = {
   cannot_answer: 'Cannot answer',
   failed: 'Failed',
   cancelled: 'Cancelled',
+  security_rejection: 'Blocked (security)',
 };
+
+export type AccessTone = 'restricted' | 'unrestricted' | 'unknown';
+
+export interface AccessModeView {
+  mode: AccessTone;
+  label: string;
+  detail: string;
+}
+
+/**
+ * Human-readable access-mode indicator for the connected database.
+ * "Read-only" (no writes) and "access policy" (table/column allow-list) are
+ * different properties: never show the two as one. Unknown/missing access
+ * metadata is reported as unknown -- never as restricted.
+ */
+export function accessModeView(access?: DbAccessInfo | null): AccessModeView {
+  if (access?.mode === 'restricted') {
+    return {
+      mode: 'restricted',
+      label: 'Read-only · Restricted access',
+      detail: 'Queries are limited by the configured table and column access policy.',
+    };
+  }
+  if (access?.mode === 'unrestricted') {
+    return {
+      mode: 'unrestricted',
+      label: 'Read-only · Unrestricted database access',
+      detail:
+        'Queries cannot modify the database, but no table or column allow-list is configured. '
+        + 'All database objects available to the application may be read.',
+    };
+  }
+  return {
+    mode: 'unknown',
+    label: 'Read-only · access mode unknown',
+    detail:
+      'The access-policy status could not be determined. Do not assume table or column '
+      + 'restrictions are active.',
+  };
+}
